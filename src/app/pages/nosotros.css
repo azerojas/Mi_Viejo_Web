@@ -1,0 +1,31 @@
+/* Nosotros: fundador, leyendas de abanico/ruleta y selector de filas */
+.split { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); align-items: center; gap: clamp(2rem, 6vw, 5rem); }
+.portrait { position: relative; overflow: hidden; aspect-ratio: 4 / 5; border: 1px solid #ffffff1f; border-radius: var(--radius); background: #20160f; }
+.portrait img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 35%; }
+.portrait::after { position: absolute; inset: 40% 0 0; background: linear-gradient(transparent, #080706f0); content: ''; }
+.portrait figcaption { position: absolute; z-index: 1; inset: auto 1.5rem 1.5rem; display: grid; gap: .4rem; }
+.portrait strong { font: 700 clamp(1.5rem, 3vw, 2.3rem)/1.05 var(--font-heading); text-transform: uppercase; }
+.portrait small { color: var(--brand-light); font-size: .72rem; font-weight: 750; letter-spacing: .12em; text-transform: uppercase; }
+.prose { display: grid; gap: 1.1rem; }
+.prose h2 { font-size: clamp(2.2rem, 4.5vw, 3.8rem); line-height: .95; text-transform: uppercase; }
+.prose > p:not(.kicker) { color: var(--text-soft); font: 400 1.18rem/1.7 var(--font-serif); }
+.prose blockquote { margin-top: .5rem; border-left: 3px solid var(--brand); border-radius: 0 1rem 1rem 0; padding: 1.25rem 1.5rem; background: #ffffff0a; }
+.prose blockquote p { font: italic 500 1.3rem/1.5 var(--font-serif); }
+.prose cite { display: block; margin-top: .75rem; color: var(--brand-light); font-size: .7rem; font-style: normal; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+.fan-caption { display: grid; justify-items: center; min-height: 12rem; margin-top: clamp(1.5rem, 3vw, 2.5rem); text-align: center; }
+.fan-caption-inner { display: grid; justify-items: center; gap: .5rem; max-width: 40rem; animation: hero-in .6s var(--ease) both; }
+.fan-caption h3 { font-size: clamp(1.8rem, 3.5vw, 2.6rem); line-height: 1; text-transform: uppercase; }
+.fan-caption-meta { color: var(--brand-light); font-size: .72rem; font-weight: 750; letter-spacing: .14em; text-transform: uppercase; }
+.fan-caption p:not(.kicker, .fan-caption-meta) { color: var(--text-soft); font: 400 1.12rem/1.6 var(--font-serif); }
+.rank-tabs { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; margin-top: 2.5rem; }
+.rank-tabs button { border: 1px solid #ffffff26; border-radius: 999px; padding: .55rem 1.2rem; background: #0a080766; color: #ffffffb8; font-size: .78rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; cursor: pointer; transition: background .25s, color .25s, border-color .25s; }
+.rank-tabs button:hover { border-color: var(--brand); color: #fff; }
+.rank-tabs button.active { border-color: var(--brand); background: var(--brand); color: #140c08; }
+.rank-tabs + .fan-caption { margin-top: 1.5rem; }
+@media (max-width: 960px) {
+  .split { grid-template-columns: 1fr; }
+}
+@media (max-width: 600px) {
+  .rank-tabs { gap: .35rem; }
+  .rank-tabs button { padding: .5rem .75rem; font-size: .66rem; letter-spacing: .05em; }
+}

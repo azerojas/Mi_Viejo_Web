@@ -1,0 +1,31 @@
+/* Filiales */
+.branches-section { isolation: isolate; }
+.branches-bg { position: absolute; z-index: 0; inset: 0; background: radial-gradient(circle at 15% 20%, #d9794322, transparent 40%), radial-gradient(circle at 85% 80%, #ee9a6c18, transparent 45%), radial-gradient(#ffffff10 1px, transparent 1px) 0 0 / 26px 26px; mask-image: linear-gradient(transparent, #000 15%, #000 85%, transparent); pointer-events: none; }
+.branch-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: 1.1rem; }
+.branch { position: relative; display: grid; gap: .4rem; overflow: hidden; isolation: isolate; min-height: 12.5rem; align-content: end; border: 1px solid #ffffff1f; border-radius: var(--radius); padding: 1.6rem; background: linear-gradient(155deg, #1c1410, #100c0a 60%); box-shadow: 0 2rem 3.5rem -2.5rem #000; transition: opacity .7s ease, transform .5s var(--ease), border-color .3s, box-shadow .4s; transition-delay: calc(var(--i, 0) * 60ms), calc(var(--i, 0) * 60ms), 0s, 0s; }
+.branch::before { position: absolute; z-index: -1; inset: 0; background: radial-gradient(circle at 100% 0%, #d9794355, transparent 60%); opacity: 0; transition: opacity .4s; content: ''; }
+.branch::after { position: absolute; inset: auto 1.6rem 0; height: 3px; border-radius: 3px 3px 0 0; background: linear-gradient(90deg, var(--brand), var(--brand-light)); transform: scaleX(0); transform-origin: left; transition: transform .5s var(--ease); content: ''; }
+.branch.is-visible:hover { border-color: #d9794399; box-shadow: 0 2rem 3.5rem -2rem #d9794340; transform: translateY(-6px); transition-delay: 0s; }
+.branch:hover::before { opacity: 1; }
+.branch:hover::after { transform: scaleX(1); }
+.branch-index { position: absolute; z-index: -1; top: -.6rem; right: .6rem; background: linear-gradient(#ffffff1c, transparent); -webkit-background-clip: text; background-clip: text; color: transparent; font: 700 6.5rem/1 var(--font-heading); transition: transform .5s var(--ease); }
+.branch:hover .branch-index { transform: translate(-.4rem, .3rem) scale(1.05); }
+.branch-pin { position: absolute; top: 1.5rem; left: 1.6rem; display: grid; width: 3rem; height: 3rem; place-items: center; border: 1px solid #d9794366; border-radius: 50%; background: #d9794326; color: var(--brand-light); transition: background .3s, color .3s; }
+.branch-pin svg { width: 1.35rem; height: 1.35rem; }
+.branch-pin::after { position: absolute; inset: -1px; border-radius: 50%; animation: pin-ring 2.6s ease-out infinite; animation-delay: calc(var(--i, 0) * .3s); content: ''; }
+.branch:hover .branch-pin { background: var(--brand); color: #140c08; }
+.branch strong { font: 700 clamp(1.8rem, 3vw, 2.3rem)/1 var(--font-heading); letter-spacing: .01em; text-transform: uppercase; transition: color .3s; }
+.branch:hover strong { color: var(--brand-light); }
+.branch-country { display: inline-flex; align-items: center; gap: .55rem; color: #ffffff8c; font-size: .7rem; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; }
+.branch-country i { width: 1.4rem; height: .55rem; border-radius: 2px; background: linear-gradient(#d52b1e 33.3%, #f9e300 33.3% 66.6%, #007934 66.6%); }
+@media (max-width: 600px) {
+  .branch-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .7rem; }
+  .branch { min-height: 9.5rem; border-radius: 1.1rem; padding: 1.1rem; }
+  .branch-pin { top: 1rem; left: 1.1rem; width: 2.4rem; height: 2.4rem; }
+  .branch-pin svg { width: 1.1rem; height: 1.1rem; }
+  .branch-index { font-size: 4.2rem; }
+  .branch strong { font-size: clamp(1.1rem, 5.4vw, 1.45rem); overflow-wrap: anywhere; }
+  .branch-country { font-size: .6rem; letter-spacing: .1em; }
+  .branch::after { inset-inline: 1.1rem; }
+  .branch:last-child:nth-child(odd) { grid-column: 1 / -1; min-height: 8rem; }
+}

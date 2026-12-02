@@ -1,0 +1,115 @@
+# Editor de contenido (Decap CMS) para public/content/contenido.json
+# En producción usa Netlify Identity + Git Gateway. En local: `npx decap-server` y abre http://localhost:4200/admin/
+backend:
+  name: git-gateway
+  branch: main
+local_backend: true
+locale: es
+media_folder: public/assets/images
+public_folder: /assets/images
+site_url: /
+display_url: /
+
+collections:
+  - name: sitio
+    label: Contenido del sitio
+    files:
+      - name: contenido
+        label: Todo el contenido
+        file: public/content/contenido.json
+        format: json
+        fields:
+          - label: Cifras de la portada
+            name: cifras
+            widget: list
+            fields:
+              - { label: Número, name: value, widget: number, value_type: int }
+              - { label: Sufijo (p. ej. +), name: suffix, widget: string, required: false, default: '' }
+              - { label: Texto, name: label, widget: string }
+          - label: Eventos
+            name: eventos
+            widget: list
+            summary: '{{title}} · {{date}}'
+            fields:
+              - { label: Identificador (para la URL, sin espacios), name: id, widget: string, pattern: ['^[a-z0-9-]+$', 'Solo minúsculas, números y guiones'] }
+              - { label: Título, name: title, widget: string }
+              - { label: Fecha (vacío = por confirmar), name: date, widget: datetime, date_format: 'YYYY-MM-DD', time_format: false, format: 'YYYY-MM-DD', required: false, default: '' }
+              - { label: Hora (opcional, p. ej. 07:00), name: time, widget: string, required: false }
+              - { label: Lugar, name: place, widget: string }
+              - { label: Categoría, name: category, widget: string, required: false }
+              - { label: Imagen, name: image, widget: image }
+              - { label: Descripción, name: description, widget: text }
+          - label: Noticias
+            name: noticias
+            widget: list
+            summary: '{{title}} · {{date}}'
+            fields:
+              - { label: Identificador (para la URL, sin espacios), name: id, widget: string, pattern: ['^[a-z0-9-]+$', 'Solo minúsculas, números y guiones'] }
+              - { label: Título, name: title, widget: string }
+              - { label: Fecha, name: date, widget: datetime, date_format: 'YYYY-MM-DD', time_format: false, format: 'YYYY-MM-DD' }
+              - { label: Categoría, name: category, widget: string }
+              - { label: Entradilla, name: summary, widget: text }
+              - { label: Imagen, name: image, widget: image }
+              - { label: Pie de foto, name: caption, widget: string, required: false }
+              - { label: Texto (separa párrafos con una línea en blanco), name: body, widget: text }
+          - label: Historia
+            name: historia
+            widget: list
+            summary: '{{year}} · {{title}}'
+            fields:
+              - { label: Año, name: year, widget: string }
+              - { label: Título, name: title, widget: string }
+              - { label: Texto, name: text, widget: text }
+              - { label: Imagen, name: image, widget: image }
+          - label: Galería
+            name: galeria
+            widget: list
+            summary: '{{alt}}'
+            fields:
+              - { label: Foto, name: src, widget: image }
+              - { label: Descripción de la foto, name: alt, widget: string }
+          - label: Videos de YouTube
+            name: videos
+            widget: list
+            fields:
+              - { label: ID del video (lo que va después de v= en el enlace), name: id, widget: string, pattern: ['^[A-Za-z0-9_-]{6,20}$', 'ID de YouTube no válido'] }
+              - { label: Título, name: title, widget: string }
+              - { label: Antetítulo, name: kicker, widget: string }
+          - label: Filiales (ciudades)
+            name: filiales
+            widget: list
+            field: { label: Ciudad, name: ciudad, widget: string }
+          - label: Guías de bloque
+            name: guias
+            widget: list
+            summary: '{{name}} · {{role}}'
+            fields:
+              - { label: Nombre, name: name, widget: string }
+              - { label: Cargo, name: role, widget: string }
+              - { label: Años en la agrupación, name: years, widget: string }
+              - { label: Bloque, name: group, widget: string }
+              - { label: Descripción, name: description, widget: text }
+              - { label: Foto, name: image, widget: image }
+              - { label: Silueta (PNG sin fondo), name: silhouette, widget: image }
+          - label: Filas
+            name: filas
+            widget: list
+            fields:
+              - { label: Nombre, name: name, widget: string }
+              - { label: Lema, name: label, widget: string }
+              - { label: Descripción, name: description, widget: text }
+              - { label: Foto, name: image, widget: image }
+          - label: Siluetas de la ruleta de filas
+            name: siluetasFilas
+            widget: list
+            summary: '{{rank}}'
+            fields:
+              - { label: Silueta (PNG sin fondo), name: src, widget: image }
+              - { label: Fila (igual al nombre de una fila), name: rank, widget: string }
+          - label: Indumentaria
+            name: indumentaria
+            widget: list
+            fields:
+              - { label: Nombre, name: name, widget: string }
+              - { label: Descripción, name: description, widget: text }
+              - { label: Foto, name: image, widget: image }

@@ -1,0 +1,236 @@
+{
+  "cifras": [
+    {
+      "value": 18,
+      "suffix": "+",
+      "label": "Años de historia"
+    },
+    {
+      "value": 140,
+      "suffix": "",
+      "label": "Bailarines"
+    },
+    {
+      "value": 4,
+      "suffix": "",
+      "label": "Filiales"
+    }
+  ],
+  "eventos": [
+    {
+      "id": "corso-de-corsos",
+      "title": "Corso de Corsos",
+      "date": "",
+      "place": "Cochabamba, Bolivia",
+      "category": "Corso folclórico",
+      "image": "agenda-corso.jpg",
+      "description": "Acompáñanos en el Corso de Corsos en Cochabamba. La fecha y los detalles de participación se confirmarán próximamente."
+    }
+  ],
+  "noticias": [
+    {
+      "id": "presente-en-la-fiesta",
+      "title": "Nuestra agrupación presente en la fiesta",
+      "summary": "Compartimos la tradición del caporal junto a nuestra comunidad.",
+      "date": "2026-11-20",
+      "category": "Comunidad",
+      "caption": "Mi Viejo junto a la comunidad durante la fiesta.",
+      "image": "agenda-corso.jpg",
+      "body": "Compartimos la tradición del caporal junto a nuestra comunidad. Gracias a todas las personas que nos acompañaron."
+    },
+    {
+      "id": "avance-de-ensayos",
+      "title": "Nuevo avance de nuestros ensayos",
+      "summary": "Seguimos preparando cada paso con disciplina y pasión.",
+      "date": "2026-11-10",
+      "category": "Ensayos",
+      "caption": "La fila de Machos durante uno de los ensayos.",
+      "image": "about-row-machos.jpg",
+      "body": "Seguimos preparando cada paso con disciplina y pasión. Muy pronto compartiremos más novedades sobre nuestros ensayos."
+    },
+    {
+      "id": "celebramos-nuestra-cultura",
+      "title": "Celebramos nuestra cultura",
+      "summary": "Una jornada para vivir el orgullo de nuestras raíces.",
+      "date": "2026-10-30",
+      "category": "Cultura",
+      "caption": "Las cholitas llenan de color la jornada cultural.",
+      "image": "about-row-cholitas.jpg",
+      "body": "Una jornada para vivir el orgullo de nuestras raíces y compartir nuestra cultura con toda la comunidad."
+    }
+  ],
+  "historia": [
+    {
+      "year": "2018",
+      "image": "about-founder.jpg",
+      "title": "Primeros pasos",
+      "text": "Un grupo de bailarines se reúne con un mismo sueño: compartir la fuerza y la alegría de la danza."
+    },
+    {
+      "year": "2021",
+      "image": "about-row-cholitas.jpg",
+      "title": "Crece la familia",
+      "text": "La pasión por la tradición suma nuevas voces, amistades y generaciones."
+    },
+    {
+      "year": "2024",
+      "image": "about-row-machos.jpg",
+      "title": "Seguimos danzando",
+      "text": "Mi Viejo continúa llevando su identidad y orgullo boliviano a cada presentación."
+    }
+  ],
+  "galeria": [
+    {
+      "src": "about-row-machos.jpg",
+      "alt": "Fila de machos durante una presentación"
+    },
+    {
+      "src": "about-row-cholitas.jpg",
+      "alt": "Fila de cholitas en plena danza"
+    },
+    {
+      "src": "about-row-juveniles.jpg",
+      "alt": "Bloque juvenil de caporales"
+    },
+    {
+      "src": "agenda-corso.jpg",
+      "alt": "Caporales en un corso"
+    },
+    {
+      "src": "about-founder.jpg",
+      "alt": "Caporal con traje tradicional"
+    },
+    {
+      "src": "nosotros-guias.jpg",
+      "alt": "Detalle del traje de machos"
+    },
+    {
+      "src": "nosotros-fundador.jpg",
+      "alt": "Detalle del traje de cholitas"
+    }
+  ],
+  "videos": [
+    {
+      "id": "zb7LXetTS7k",
+      "title": "Mi Viejo en el Carnaval de Oruro",
+      "kicker": "Carnaval de Oruro"
+    },
+    {
+      "id": "cgNQ-C1fhVc",
+      "title": "La fiesta que nos une",
+      "kicker": "Tradición en vivo"
+    }
+  ],
+  "filiales": [
+    "La Paz",
+    "Cochabamba",
+    "Santa Cruz",
+    "Oruro",
+    "Potosí",
+    "Sucre",
+    "Tarija",
+    "Beni",
+    "Pando"
+  ],
+  "guias": [
+    {
+      "name": "Carlos Mamani Condori",
+      "role": "Guía de Machos",
+      "years": "11 años en la agrupación",
+      "description": "Especialista en zapateo de fuerza y saltos acrobáticos. Dirige la fila de Machos con precisión y presencia escénica.",
+      "group": "Bloque Central",
+      "image": "about-guide-macho.jpg",
+      "silhouette": "siluetas/guia-macho.png"
+    },
+    {
+      "name": "Valeria Rojas Paredes",
+      "role": "Guía de Cholitas",
+      "years": "9 años en la agrupación",
+      "description": "Maestra de coquetería, giro de pollera y armonía grupal. Su liderazgo combina elegancia tradicional con energía contagiosa.",
+      "group": "Bloque Femenino",
+      "image": "about-guide-cholita.jpg",
+      "silhouette": "siluetas/guia-cholita.png"
+    },
+    {
+      "name": "Mateo Flores Aguilar",
+      "role": "Guía de Juveniles",
+      "years": "6 años en la agrupación",
+      "description": "Formado desde nuestra cantera, impulsa a nuevas generaciones con coreografías frescas, disciplina técnica y fraternidad.",
+      "group": "Cantera y futuro",
+      "image": "about-guide-juvenil.jpg",
+      "silhouette": "siluetas/guia-juvenil.png"
+    }
+  ],
+  "filas": [
+    {
+      "name": "Juchuy",
+      "label": "Semillero de la tradición",
+      "description": "Los más pequeños de la familia. En la fila Juchuy los niños dan sus primeros pasos de caporal y crecen con el orgullo de nuestra tradición.",
+      "image": "about-row-juveniles.jpg"
+    },
+    {
+      "name": "Machos",
+      "label": "Fuerza y cascabel",
+      "description": "Zapateo firme, saltos de alto impacto y el sonido de los cascabeles. Los Machos marcan el ritmo y la fuerza de cada entrada.",
+      "image": "about-row-machos.jpg"
+    },
+    {
+      "name": "Machas",
+      "label": "Potencia y actitud",
+      "description": "La energía del caporal con sello femenino. Las Machas combinan potencia, precisión y actitud en cada paso.",
+      "image": "nosotros-guias.jpg"
+    },
+    {
+      "name": "Chinas",
+      "label": "Elegancia y giro",
+      "description": "Gracia, coquetería y giro inconfundible. Las Chinas llenan de color y elegancia cada avenida con su cadencia.",
+      "image": "nosotros-fundador.jpg"
+    }
+  ],
+  "siluetasFilas": [
+    {
+      "src": "siluetas/fila-china-3.png",
+      "rank": "Chinas"
+    },
+    {
+      "src": "siluetas/fila-macho-1.png",
+      "rank": "Machos"
+    },
+    {
+      "src": "siluetas/fila-macha-2.png",
+      "rank": "Machas"
+    },
+    {
+      "src": "siluetas/fila-china-1.png",
+      "rank": "Chinas"
+    },
+    {
+      "src": "siluetas/fila-macho-2.png",
+      "rank": "Machos"
+    },
+    {
+      "src": "siluetas/fila-china-2.png",
+      "rank": "Chinas"
+    },
+    {
+      "src": "siluetas/fila-juchuy-1.png",
+      "rank": "Juchuy"
+    },
+    {
+      "src": "siluetas/fila-china-4.png",
+      "rank": "Chinas"
+    }
+  ],
+  "indumentaria": [
+    {
+      "name": "Machos",
+      "description": "Un traje de gran presencia, con bordados, botas y detalles que acompañan la fuerza de cada paso.",
+      "image": "nosotros-guias.jpg"
+    },
+    {
+      "name": "Cholitas",
+      "description": "Color y movimiento se unen en un traje que celebra la elegancia y la energía de la danza.",
+      "image": "nosotros-fundador.jpg"
+    }
+  ]
+}
