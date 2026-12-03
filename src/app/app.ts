@@ -1,6 +1,7 @@
 import { Component, ElementRef, inject, signal, viewChild } from '@angular/core';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { filter } from 'rxjs';
+import { whatsappLink } from './core/config';
 import { IconComponent } from './shared/icon.component';
 
 type NavItem = { label: string; href: string };
@@ -20,6 +21,7 @@ export class AppComponent {
   readonly menuOpen = signal(false);
   readonly scrolled = signal(false);
   readonly currentYear = new Date().getFullYear();
+  readonly whatsapp = whatsappLink('Hola, Mi Viejo. Tengo una consulta:');
   private readonly more = viewChild<ElementRef<HTMLDetailsElement>>('more');
 
   readonly featuredNavigation: NavItem[] = [
@@ -49,6 +51,12 @@ export class AppComponent {
     this.menuOpen.set(false);
     const more = this.more()?.nativeElement;
     if (more) more.open = false;
+  }
+
+  /** Si el foco sale del menú «Más» (por ejemplo con Tab), el menú se cierra en vez de quedar abierto encima de la página. */
+  onMoreBlur(event: FocusEvent): void {
+    const more = this.more()?.nativeElement;
+    if (more?.open && !more.contains(event.relatedTarget as Node | null)) more.open = false;
   }
 
   onDocumentClick(event: MouseEvent): void {

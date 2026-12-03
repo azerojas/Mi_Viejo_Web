@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "gradient-text",
+        "value": "*",
+        "files": [
+          "src/app/features/timeline/history-timeline.css"
+        ],
+        "createdAt": "2026-12-03T20:33:32.304Z",
+        "reason": "user requested: restore the original Historia timeline design, including its gradient ghost year"
+      }
+    ]
+  }
+}

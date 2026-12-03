@@ -2,17 +2,18 @@ import { Component, DOCUMENT, computed, inject, input, signal } from '@angular/c
 import { RouterLink } from '@angular/router';
 import { img } from '../core/config';
 import { ContentService } from '../core/content.service';
-import { capitalize, dateLabel, shortDate } from '../core/dates';
+import { capitalize, dateLabel } from '../core/dates';
 import { NewsItem } from '../core/models';
 import { paragraphs, readingTime } from '../core/text';
 import { IconComponent } from '../shared/icon.component';
+import { PosterFitDirective } from '../shared/poster-fit.directive';
 import { RevealDirective } from '../shared/reveal.directive';
 import { MessagePage } from './mensaje';
 
 @Component({
   selector: 'app-noticias',
   styleUrl: './noticias.css',
-  imports: [RouterLink, RevealDirective],
+  imports: [RouterLink, RevealDirective, PosterFitDirective],
   template: `
     <div class="paper">
       <header class="paper-masthead">
@@ -26,28 +27,17 @@ import { MessagePage } from './mensaje';
         </div>
       </header>
 
-      <div class="paper-ticker" aria-label="Lo último">
-        <span class="paper-ticker-label"><i class="pulse-dot" aria-hidden="true"></i>Lo último</span>
-        <div class="paper-ticker-track">
-          <div class="paper-ticker-move">
-            @for (round of [0, 1, 2]; track round) {
-              @for (n of all; track n.id) {
-                <a [routerLink]="link(n)" [attr.tabindex]="round ? -1 : null" [attr.aria-hidden]="round ? 'true' : null">{{ n.title }}</a>
-              }
-            }
-          </div>
-        </div>
-      </div>
-
       <div class="container paper-body">
         @let list = all;
         @if (list.length) {
           @let lead = list[0];
           <div class="paper-front">
-            <article class="paper-lead" reveal>
-              <a [routerLink]="link(lead)" class="paper-lead-media">
-                <img [src]="img(lead.image)" [alt]="lead.caption ?? lead.title" fetchpriority="high" />
-              </a>
+            <article class="paper-lead" [class.paper-lead-plain]="!lead.image" reveal>
+              @if (lead.image) {
+                <a [routerLink]="link(lead)" class="paper-lead-media">
+                  <img [src]="img(lead.image)" [alt]="lead.caption ?? lead.title" fetchpriority="high" posterFit />
+                </a>
+              }
               <div class="paper-lead-copy">
                 <p class="paper-cat">{{ lead.category }}</p>
                 <h2><a [routerLink]="link(lead)">{{ lead.title }}</a></h2>
@@ -55,21 +45,6 @@ import { MessagePage } from './mensaje';
                 <p class="paper-meta">Por Redacción Mi Viejo · <time [attr.datetime]="lead.date">{{ dateLabel(lead.date) }}</time> · {{ minutes(lead) }} min de lectura</p>
               </div>
             </article>
-
-            <aside class="paper-latest" aria-labelledby="latest-title">
-              <h2 id="latest-title" class="paper-rubric">Lo más reciente</h2>
-              <ol>
-                @for (n of all; track n.id; let i = $index) {
-                  <li>
-                    <span class="paper-num">{{ i + 1 }}</span>
-                    <div>
-                      <time [attr.datetime]="n.date">{{ short(n.date) }}</time>
-                      <a [routerLink]="link(n)">{{ n.title }}</a>
-                    </div>
-                  </li>
-                }
-              </ol>
-            </aside>
           </div>
 
           @if (list.length > 1) {
@@ -77,7 +52,7 @@ import { MessagePage } from './mensaje';
             <div class="paper-grid">
               @for (n of list.slice(1); track n.id) {
                 <article class="paper-story" reveal>
-                  <a [routerLink]="link(n)" class="paper-story-media"><img [src]="img(n.image)" [alt]="n.caption ?? n.title" loading="lazy" /></a>
+                  @if (n.image) { <a [routerLink]="link(n)" class="paper-story-media"><img [src]="img(n.image)" [alt]="n.caption ?? n.title" loading="lazy" posterFit /></a> }
                   <p class="paper-cat">{{ n.category }}</p>
                   <h3><a [routerLink]="link(n)">{{ n.title }}</a></h3>
                   <p class="paper-summary">{{ n.summary }}</p>
@@ -99,7 +74,6 @@ export class NoticiasPage {
   readonly img = img;
   readonly dateLabel = dateLabel;
   readonly minutes = readingTime;
-  readonly short = shortDate;
   link(n: NewsItem): string { return `/noticias/${n.id}/`; }
 }
 
@@ -107,7 +81,7 @@ export class NoticiasPage {
 @Component({
   selector: 'app-noticia',
   styleUrl: './noticias.css',
-  imports: [IconComponent, RouterLink, MessagePage],
+  imports: [IconComponent, RouterLink, MessagePage, PosterFitDirective],
   template: `
     @if (item(); as n) {
       <div class="paper paper-article-page">
@@ -126,26 +100,27 @@ export class NoticiasPage {
                 <span><time [attr.datetime]="n.date">{{ dateLabel(n.date) }}</time> · {{ minutes(n) }} min de lectura</span>
               </div>
               <div class="paper-share" aria-label="Compartir">
-                <a [href]="whatsapp()" target="_blank" rel="noopener" aria-label="Compartir en WhatsApp">WA</a>
-                <a [href]="facebook()" target="_blank" rel="noopener" aria-label="Compartir en Facebook">f</a>
+                <a [href]="whatsapp()" target="_blank" rel="noopener" aria-label="Compartir en WhatsApp"><app-icon name="whatsapp" /></a>
+                <a [href]="facebook()" target="_blank" rel="noopener" aria-label="Compartir en Facebook"><app-icon name="facebook" /></a>
                 <button type="button" (click)="copy()" [attr.aria-label]="copied() ? 'Enlace copiado' : 'Copiar enlace'"><app-icon [name]="copied() ? 'check' : 'link'" /></button>
               </div>
             </div>
-            <figure class="paper-figure">
-              <img [src]="img(n.image)" [alt]="n.caption ?? n.title" />
-              @if (n.caption) { <figcaption>{{ n.caption }} <span>Foto: Mi Viejo</span></figcaption> }
-            </figure>
+            @if (n.image) {
+              <figure class="paper-figure">
+                <img [src]="img(n.image)" [alt]="n.caption ?? n.title" posterFit />
+                @if (n.caption) { <figcaption>{{ n.caption }} <span>Foto: Mi Viejo</span></figcaption> }
+              </figure>
+            }
             <div class="paper-text">
               @for (p of paragraphs(); track $index) { <p>{{ p }}</p> }
             </div>
-            <a class="text-link back-link" routerLink="/noticias/"><app-icon name="arrow-left" /> Volver a noticias</a>
           </article>
 
           <aside class="paper-aside" aria-labelledby="aside-title">
             <h2 id="aside-title" class="paper-rubric">Más noticias</h2>
             @for (o of others(); track o.id) {
-              <a class="paper-aside-item" [routerLink]="'/noticias/' + o.id + '/'">
-                <img [src]="img(o.image)" alt="" loading="lazy" />
+              <a class="paper-aside-item" [class.no-media]="!o.image" [routerLink]="'/noticias/' + o.id + '/'">
+                @if (o.image) { <img [src]="img(o.image)" alt="" loading="lazy" /> }
                 <div><p class="paper-cat">{{ o.category }}</p><h3>{{ o.title }}</h3><time [attr.datetime]="o.date">{{ dateLabel(o.date) }}</time></div>
               </a>
             }

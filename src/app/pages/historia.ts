@@ -8,7 +8,7 @@ import { PageHeroComponent } from '../shared/page-hero.component';
   selector: 'app-historia',
   imports: [HistoryTimelineComponent, PageHeroComponent, JoinCtaComponent],
   template: `
-    <app-page-hero title="Nuestra" accent="historia" subtitle="Un legado que sigue danzando." image="about-founder.jpg" />
+    <app-page-hero kicker="Línea de tiempo" title="Nuestra" accent="historia" subtitle="Un legado que sigue danzando." />
     <section class="section" aria-labelledby="timeline-title">
       <div class="container">
         <h2 id="timeline-title" class="sr-only">Línea de tiempo</h2>

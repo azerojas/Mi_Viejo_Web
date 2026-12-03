@@ -5,21 +5,21 @@ import { eventDate } from '../../core/dates';
 import { EventItem } from '../../core/models';
 import { IconComponent } from '../../shared/icon.component';
 import { RevealDirective } from '../../shared/reveal.directive';
+import { PosterFitDirective } from '../../shared/poster-fit.directive';
 
 /** Tarjeta de evento al estilo de una boletería digital. */
 @Component({
   selector: 'app-event-card',
-  imports: [IconComponent, RouterLink, RevealDirective],
+  imports: [IconComponent, RouterLink, RevealDirective, PosterFitDirective],
   styleUrl: './events.css',
   template: `
     @let e = event();
     @let d = date();
     <article class="evcard" reveal>
-      <a class="evcard-media" [routerLink]="link()" tabindex="-1" aria-hidden="true">
-        <img [src]="image()" alt="" loading="lazy" />
+      <a class="evcard-media" [class.evcard-media-plain]="!image()" [routerLink]="link()" tabindex="-1" aria-hidden="true">
+        @if (image(); as src) { <img [src]="src" alt="" loading="lazy" posterFit /> }
         @if (e.category) { <span class="evcard-tag">{{ e.category }}</span> }
         @if (d.confirmed) { <span class="evcard-date"><strong>{{ d.day }}</strong><span>{{ d.month }}</span></span> }
-        @else { <span class="evcard-date tbd"><span>Por confirmar</span></span> }
       </a>
       <div class="evcard-perf" aria-hidden="true"></div>
       <div class="evcard-body">
@@ -30,7 +30,7 @@ import { RevealDirective } from '../../shared/reveal.directive';
         </ul>
         <div class="evcard-foot">
           <span class="evcard-status"><span class="status-dot" aria-hidden="true"></span>Inscripción abierta</span>
-          <a class="button button-primary evcard-cta" routerLink="/unete/">Inscríbete</a>
+          <a class="button button-primary evcard-cta" routerLink="/ingresar/" [queryParams]="{ evento: e.id }">Inscríbete</a>
         </div>
       </div>
     </article>
@@ -38,7 +38,7 @@ import { RevealDirective } from '../../shared/reveal.directive';
 })
 export class EventCardComponent {
   readonly event = input.required<EventItem>();
-  readonly image = computed(() => img(this.event().image));
+  readonly image = computed(() => { const name = this.event().image; return name ? img(name) : ''; });
   readonly date = computed(() => eventDate(this.event()));
   readonly link = computed(() => `/eventos/${this.event().id}/`);
 }

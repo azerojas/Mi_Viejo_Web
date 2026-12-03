@@ -49,3 +49,11 @@ Thumbs.db
 # Variables de entorno locales
 .env
 .env.*
+
+# Configuración local de herramientas de IA (rutas y cachés de cada equipo)
+.gemini/
+.agents/
+skills-lock.json
+.impeccable/config.local.json
+.impeccable/hook.cache.json
+.impeccable/critique/

@@ -43,8 +43,8 @@ import { SectionHeadComponent } from '../shared/section-head.component';
           <div class="countdown" role="timer" aria-label="Tiempo restante para el Carnaval de Oruro">
             @for (value of c.values; track $index) {
               <div class="count-unit">
-                @for (v of [value]; track v) { <strong class="count-tick">{{ v }}</strong> }
-                <span>{{ units[$index] }}</span>
+                @for (v of [value]; track $index) { <strong class="count-tick">{{ v }}</strong> }
+                <span class="count-label"><span class="unit-long">{{ units[$index].long }}</span><span class="unit-short" aria-hidden="true">{{ units[$index].short }}</span></span>
               </div>
               @if (!$last) { <span class="count-sep" aria-hidden="true">:</span> }
             }
@@ -65,7 +65,6 @@ import { SectionHeadComponent } from '../shared/section-head.component';
     </section>
 
     <section class="metrics" aria-label="Trayectoria de la agrupación">
-      <div class="metrics-glow" aria-hidden="true"><i></i><i></i><i></i></div>
       <div class="container metrics-grid">
         @for (m of content.cifras; track m.label) {
           <div class="metric" reveal>
@@ -83,7 +82,7 @@ import { SectionHeadComponent } from '../shared/section-head.component';
         @defer (on viewport; prefetch on idle) {
           <app-history-timeline [items]="content.historia" />
         } @placeholder {
-          <div class="defer-slot" style="min-height: 60rem"></div>
+          <div class="defer-slot" style="min-height: 40rem"></div>
         }
       </div>
     </section>
@@ -92,9 +91,9 @@ import { SectionHeadComponent } from '../shared/section-head.component';
       <div class="container">
         <app-section-head kicker="Acompáñanos en el camino" title="Próximos" accent="eventos" headingId="home-events" />
         @defer (on viewport; prefetch on idle) {
-          <app-event-board [events]="events()" />
+          <app-event-board [events]="events()" [nextOnly]="true" />
         } @placeholder {
-          <div class="defer-slot" style="min-height: 32rem"></div>
+          <div class="defer-slot" style="min-height: 24rem"></div>
         }
       </div>
     </section>
@@ -118,7 +117,12 @@ export class HomePage implements OnInit, OnDestroy {
   readonly content = this.site.content();
   readonly events = this.site.upcomingEvents;
   readonly news = this.site.newsByDate;
-  readonly units = ['días', 'horas', 'minutos', 'segundos'];
+  readonly units = [
+    { long: 'días', short: 'días' },
+    { long: 'horas', short: 'horas' },
+    { long: 'minutos', short: 'min' },
+    { long: 'segundos', short: 'seg' },
+  ];
   /** Sin video con ahorro de datos, conexión 2G o movimiento reducido: se muestra la imagen fija. */
   private readonly showVideo = shouldPlayVideo();
   /** El video se agrega cuando la página ya cargó, para no competir con el contenido inicial. */

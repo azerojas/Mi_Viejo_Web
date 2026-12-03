@@ -1,4 +1,4 @@
-.skip-link { position: fixed; z-index: 100; top: 1rem; left: 1rem; transform: translateY(-200%); padding: .75rem 1rem; border-radius: 999px; background: var(--brand); color: #100b08; font-weight: 700; }
+.skip-link { position: fixed; z-index: 100; top: 1rem; left: 1rem; display: inline-flex; min-height: 2.75rem; align-items: center; transform: translateY(-200%); padding: .75rem 1rem; border-radius: 999px; background: var(--brand); color: #100b08; font-weight: 700; }
 .skip-link:focus { transform: none; }
 main { min-height: 100svh; }
 main:focus { outline: none; }
@@ -11,7 +11,9 @@ main:focus { outline: none; }
 .brand-logo img { display: block; width: 100%; height: 100%; object-fit: contain; }
 
 .desktop-nav { position: absolute; top: 50%; left: 50%; display: flex; align-items: center; gap: .15rem; transform: translate(-50%, -50%); border: 1px solid #ffffff26; border-radius: 999px; padding: .3rem; background: #0a08078c; backdrop-filter: blur(18px); }
-.desktop-nav a, .nav-more summary { border-radius: 999px; padding: .6rem 1rem; color: #ffffffcc; font-size: .78rem; font-weight: 650; white-space: nowrap; transition: color .2s, background .2s; }
+.desktop-nav a, .nav-more summary { border-radius: 999px; padding: .6rem 1rem; color: #ffffffcc; font-size: .8rem; font-weight: 650; white-space: nowrap; transition: color .2s, background .2s; }
+/* En pantallas táctiles grandes (tabletas) la barra crece a 44 px por enlace. */
+@media (pointer: coarse) { .desktop-nav a, .nav-more summary { display: inline-flex; min-height: 2.75rem; align-items: center; } }
 .desktop-nav a:hover, .nav-more summary:hover { background: #ffffff14; color: #fff; }
 .desktop-nav > a.active { background: var(--brand); color: #140c08; }
 .nav-more { position: relative; }
@@ -24,9 +26,12 @@ main:focus { outline: none; }
 .nav-more-menu a.active { color: var(--brand-light); }
 @keyframes drop { from { opacity: 0; transform: translateY(-.4rem); } }
 
-.header-cta { min-height: 2.6rem; margin-left: auto; padding: .55rem 1.3rem; font-size: .8rem; }
+.header-login { display: inline-flex; min-height: 2.75rem; align-items: center; gap: .45rem; margin-left: auto; padding-inline: .5rem; color: #ffffffcc; font-size: .8rem; font-weight: 700; transition: color .2s; }
+.header-login .icon { width: 1.1rem; height: 1.1rem; }
+.header-login:hover, .header-login.active { color: var(--brand-light); }
+.header-cta { min-height: 2.75rem; padding: .55rem 1.3rem; font-size: .8rem; }
 
-.menu-button { display: none; align-items: center; gap: .6rem; min-height: 2.6rem; border: 1px solid #ffffff38; border-radius: 999px; padding: .5rem 1rem; background: #100b08c9; color: #fff; font-size: .8rem; font-weight: 700; cursor: pointer; }
+.menu-button { display: none; align-items: center; gap: .6rem; min-height: 2.75rem; border: 1px solid #ffffff38; border-radius: 999px; padding: .5rem 1rem; background: #100b08c9; color: #fff; font-size: .8rem; font-weight: 700; cursor: pointer; }
 .menu-icon { display: grid; gap: .3rem; width: 1rem; }
 .menu-icon i { display: block; height: 2px; border-radius: 2px; background: var(--brand); transition: transform .25s; }
 .menu-icon.open i:first-child { transform: translateY(.21rem) rotate(45deg); }
@@ -44,9 +49,9 @@ main:focus { outline: none; }
 .footer-brand strong { font: 700 1.5rem/1 var(--font-heading); text-transform: uppercase; }
 .footer-brand p { margin: .4rem 0 0; color: #ffffffa6; font: italic 1.1rem var(--font-serif); }
 .footer-nav { display: grid; grid-template-columns: repeat(3, auto); gap: 3rem; }
-.footer-nav div { display: grid; align-content: start; gap: .6rem; }
-.footer-nav .kicker { margin-bottom: .3rem; font-size: .66rem; }
-.footer-nav a { color: #ffffffb8; font-size: .9rem; transition: color .2s; }
+.footer-nav div { display: grid; align-content: start; }
+.footer-nav .kicker { margin-bottom: .2rem; }
+.footer-nav a { display: flex; min-height: 2.75rem; align-items: center; color: #ffffffb8; font-size: .9rem; transition: color .2s; }
 .footer-nav a:hover { color: var(--brand-light); }
 .footer-inner small { grid-column: 1 / -1; padding-top: 1.5rem; border-top: 1px solid var(--line); color: #ffffff99; }
 
@@ -59,6 +64,6 @@ main:focus { outline: none; }
   .footer-nav { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem; }
 }
 @media (max-width: 480px) {
-  .header-cta { display: none; }
+  .header-cta, .header-login { display: none; }
   .menu-button { margin-left: auto; }
 }

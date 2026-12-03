@@ -8,7 +8,7 @@
     @for (item of featuredNavigation; track item.href) {
       <a [routerLink]="item.href" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: item.href === '/' }">{{ item.label }}</a>
     }
-    <details class="nav-more" #more>
+    <details class="nav-more" #more (focusout)="onMoreBlur($event)">
       <summary>Más <app-icon name="chevron-down" /></summary>
       <div class="nav-more-menu">
         @for (item of moreNavigation; track item.href) { <a [routerLink]="item.href" routerLinkActive="active">{{ item.label }}</a> }
@@ -16,6 +16,7 @@
     </details>
   </nav>
 
+  <a class="header-login" routerLink="/ingresar/" routerLinkActive="active"><app-icon name="user" /> Ingresar</a>
   <a class="button button-primary header-cta" routerLink="/unete/">Únete</a>
 
   <button class="menu-button" type="button" (click)="menuOpen.set(!menuOpen())" [attr.aria-expanded]="menuOpen()" aria-controls="mobile-nav"
@@ -29,12 +30,18 @@
       @for (item of navigation; track item.href) {
         <a [routerLink]="item.href" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: item.href === '/' }">{{ item.label }}</a>
       }
+      <a routerLink="/ingresar/" routerLinkActive="active">Ingresar</a>
       <a class="button button-primary" routerLink="/unete/">Únete a la familia</a>
     </nav>
   }
 </header>
 
 <main id="contenido" tabindex="-1"><router-outlet /></main>
+
+<!-- Consultas rápidas: siempre a mano, en todas las páginas -->
+<a class="wa-float" [href]="whatsapp" target="_blank" rel="noopener" aria-label="Pregúntanos por WhatsApp">
+  <app-icon name="whatsapp" /><span class="wa-float-text">¿Dudas? Escríbenos</span>
+</a>
 
 <footer class="site-footer">
   <div class="container footer-inner">
@@ -45,7 +52,7 @@
     <nav class="footer-nav" aria-label="Enlaces del pie">
       <div><span class="kicker">Agrupación</span><a routerLink="/nosotros/">Nosotros</a><a routerLink="/historia/">Historia</a><a routerLink="/filiales/">Filiales</a><a routerLink="/indumentaria/">Indumentaria</a></div>
       <div><span class="kicker">Contenido</span><a routerLink="/eventos/">Eventos</a><a routerLink="/noticias/">Noticias</a><a routerLink="/galeria/">Galería</a><a routerLink="/multimedia/">Multimedia</a></div>
-      <div><span class="kicker">Participa</span><a routerLink="/unete/">Únete</a></div>
+      <div><span class="kicker">Participa</span><a routerLink="/unete/">Únete</a><a [href]="whatsapp" target="_blank" rel="noopener">WhatsApp</a><a routerLink="/ingresar/">Ingresar</a></div>
     </nav>
     <small>© {{ currentYear }} Caporales Mi Viejo · Folklore boliviano</small>
   </div>

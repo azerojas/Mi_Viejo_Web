@@ -1,0 +1,60 @@
+/* Detalle de evento: venta de entradas. Afiche + entrada sobre la luz del propio afiche, y debajo el mapa. */
+.evt { position: relative; isolation: isolate; overflow: hidden; padding-block: clamp(6.5rem, 12vw, 8.5rem) clamp(4rem, 8vw, 6rem); }
+
+/* Luz ambiente: afiche desenfocado y velado, que se funde con el fondo hacia abajo */
+.evt-ambient { position: absolute; z-index: -1; inset: 0 0 auto; height: min(115svh, 70rem); overflow: hidden; pointer-events: none; }
+.evt-ambient img { width: 100%; height: 100%; object-fit: cover; opacity: .5; filter: blur(64px) saturate(1.35); transform: scale(1.25); }
+.evt-ambient::after { position: absolute; inset: 0; background: radial-gradient(85% 70% at 50% 35%, #0908074d, var(--ink) 92%), linear-gradient(#09080766, transparent 30%, transparent 55%, var(--ink)); content: ''; }
+/* Sin afiche: resplandor cobrizo de la marca */
+.evt-plain .evt-ambient { background: radial-gradient(55% 45% at 50% 30%, #d9794333, transparent 70%); }
+/* Líneas de pauta muy tenues, como el papel de una entrada */
+.evt::before { position: absolute; z-index: -1; inset: 0 0 auto; height: min(115svh, 70rem); background: repeating-linear-gradient(90deg, #ffffff06 0 1px, transparent 1px 7rem); mask: linear-gradient(#000, transparent 85%); content: ''; }
+
+.evt-grid { display: grid; grid-template-columns: minmax(0, 23rem) minmax(0, 31rem); justify-content: center; align-items: center; gap: clamp(1.5rem, 4vw, 3.5rem); min-height: min(72svh, 44rem); }
+.evt-plain .evt-grid { grid-template-columns: minmax(0, 34rem); }
+
+.evt-poster img { display: block; width: 100%; height: auto; max-height: 78svh; object-fit: contain; border-radius: 1rem; box-shadow: 0 0 0 1px #ffffff14, 0 2.5rem 4rem -1.5rem #000; animation: evt-in .7s var(--ease) both; }
+
+/* La entrada: misma superficie y borde cobrizo que el ticket de la cartelera */
+.evt-ticket { position: relative; overflow: hidden; border: 1px solid #d9794359; border-radius: calc(var(--radius) + .25rem); background: radial-gradient(120% 140% at 0 0, #2c1d14f2, #1a120df2 60%); backdrop-filter: blur(10px); box-shadow: 0 0 0 1px #0006, 0 2.5rem 4rem -2rem #000, 0 1rem 3rem -1.5rem #d9794326; animation: evt-in .7s .12s var(--ease) both; }
+.evt-main { display: grid; justify-items: start; gap: 1rem; padding: clamp(1.4rem, 3vw, 2.1rem); }
+.evt-cat { color: var(--brand-light); font-size: .72rem; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; }
+.evt-main h1 { font-size: clamp(2.2rem, 5vw, 3.4rem); line-height: .92; text-transform: uppercase; }
+.evt-facts { display: grid; gap: .55rem; width: 100%; padding-block: .85rem; border-block: 1px solid #ffffff1f; }
+.evt-facts li { display: flex; align-items: center; gap: .6rem; color: #ffffffd9; font-size: .92rem; font-weight: 600; }
+.evt-facts .icon, .evt-map-address .icon { width: 1.15rem; height: 1.15rem; flex: none; color: var(--brand); }
+.evt-desc { color: #ffffffc7; font: 400 1.1rem/1.6 var(--font-serif); }
+
+/* Talón: perforación con muescas, el día y la acción */
+.evt-stub { position: relative; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 1rem; padding: 1.15rem clamp(1.4rem, 3vw, 2.1rem); border-top: 2px dashed #ffffff2e; background: #d979430f; }
+.evt-stub::before, .evt-stub::after { position: absolute; top: -.8rem; width: 1.5rem; height: 1.5rem; border-radius: 50%; background: var(--ink); box-shadow: inset 0 0 0 1px #d9794359; content: ''; }
+.evt-stub::before { left: -.8rem; }
+.evt-stub::after { right: -.8rem; }
+.evt-stub-actions { display: flex; flex-wrap: wrap; gap: .6rem; }
+.evt-date { display: flex; align-items: center; gap: .6rem; margin-right: auto; }
+.evt-day { color: var(--brand); font: 700 3rem/.85 var(--font-heading); }
+.evt-month { display: grid; font: 700 1.05rem/1 var(--font-heading); text-transform: uppercase; }
+.evt-month em { color: #ffffffa6; font: italic 600 .95rem/1.3 var(--font-serif); text-transform: none; }
+
+/* Cómo llegar: datos a la izquierda, mapa a la derecha */
+.evt-map { display: grid; grid-template-columns: minmax(0, 18rem) minmax(0, 1fr); align-items: stretch; gap: clamp(1.25rem, 3vw, 2.5rem); max-width: 57.5rem; margin-top: clamp(3rem, 7vw, 5rem); padding-top: clamp(2rem, 4vw, 2.75rem); border-top: 1px solid var(--line); }
+.evt-map-copy { display: grid; align-content: center; justify-items: start; gap: .9rem; }
+.evt-map-copy h2 { font-size: clamp(1.7rem, 3.4vw, 2.4rem); line-height: .95; text-transform: uppercase; }
+.evt-map-address { display: flex; align-items: flex-start; gap: .5rem; color: #ffffffc7; font: 400 1.05rem/1.45 var(--font-serif); }
+.evt-map-frame { position: relative; overflow: hidden; min-height: 20rem; border: 1px solid #d9794340; border-radius: calc(var(--radius) + .25rem); background: #1a120d; box-shadow: 0 2rem 3rem -2rem #000; }
+/* Mapa en tono nocturno para que no rompa el fondo oscuro */
+.evt-map-frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; filter: invert(.92) hue-rotate(180deg) saturate(.55) brightness(.95) contrast(.95); }
+
+@keyframes evt-in { from { opacity: 0; transform: translateY(14px); } }
+@media (prefers-reduced-motion: reduce) { .evt-poster img, .evt-ticket { animation: none; } }
+
+@media (max-width: 860px) {
+  .evt-grid { grid-template-columns: minmax(0, 34rem); min-height: 0; }
+  .evt-poster { justify-self: center; width: min(100%, 20rem); }
+  .evt-map { grid-template-columns: minmax(0, 34rem); justify-content: center; }
+  .evt-map-frame { min-height: 17rem; }
+}
+@media (max-width: 600px) {
+  .evt-stub-actions { width: 100%; }
+  .evt-stub .button, .evt-map-copy .button { flex: 1 1 100%; width: 100%; }
+}

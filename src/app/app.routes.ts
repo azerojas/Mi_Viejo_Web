@@ -26,6 +26,7 @@ export const routes: Routes = [
   { path: 'noticias/:id', loadComponent: () => import('./pages/noticias').then((m) => m.NoticiaPage), title: detailTitle('news', 'Noticia no encontrada') },
   { path: 'unete', loadComponent: () => import('./pages/formulario').then((m) => m.FormularioPage), title: t('Únete'), data: { description: 'Inscríbete en Caporales Mi Viejo. No necesitas experiencia previa.' } },
   { path: 'contacto', redirectTo: 'unete' },
+  { path: 'ingresar', loadComponent: () => import('./pages/ingresar').then((m) => m.IngresarPage), title: t('Ingresar'), data: { description: 'Acceso de miembros de Caporales Mi Viejo.' } },
   {
     path: 'gracias', loadComponent: () => import('./pages/mensaje').then((m) => m.MessagePage), title: t('Gracias'),
     data: { code: '¡GRACIAS!', kicker: 'Mensaje recibido', title: '¡Gracias por escribirnos!', text: 'Recibimos tu información y te responderemos pronto.' },

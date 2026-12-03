@@ -18,12 +18,11 @@ npm run build   # compilación de producción en dist/browser
 
 ## Editar el contenido (sin tocar código)
 
-Todo el contenido está en **`public/content/contenido.json`**: cifras, eventos, noticias, historia, galería, videos, filiales, guías, filas, siluetas e indumentaria. Basta con editar ese archivo y volver a publicar; el sitio lo carga al iniciar.
+Todo el contenido está en **`public/content/contenido.json`**: cifras, eventos, noticias, historia, galería, videos, filiales, guías, filas e indumentaria. Basta con editar ese archivo y volver a publicar; el sitio lo carga al iniciar.
 
 - **Eventos**: `date` en formato `AAAA-MM-DD` (vacío = "Fecha por confirmar"); `time` y `category` son opcionales. El evento más próximo aparece como destacado.
 - **Noticias**: `category` y `caption` (pie de foto). Para varios párrafos en `body`, sepáralos con una línea en blanco (`\n\n`).
-- **Imágenes**: van en `public/assets/images/` y se referencian solo por nombre de archivo.
-- **Siluetas**: PNG con transparencia en `public/assets/images/siluetas/`.
+- **Imágenes**: el campo `image` es opcional en todo el contenido; sin él, cada sección se muestra en su versión tipográfica. Usa solo fotos propias de la agrupación, en `public/assets/images/`, referenciadas por nombre de archivo. La galería y los videos muestran un aviso mientras estén vacíos.
 
 La clave del formulario (Web3Forms) está en `src/app/core/config.ts`.
 
@@ -36,7 +35,6 @@ src/app/
   features/    Componentes de cada funcionalidad con su propio CSS
     events/      Cartelera estilo boletería (destacado + tarjetas)
     news/        Carrusel de noticias
-    fan/         Abanico de guías y ruleta de filas (GSAP)
     timeline/    Línea de tiempo vertical
   pages/       Una página por ruta, cargada solo al visitarla, con su propio CSS
   app.*        Estructura común (cabecera, menú, pie), rutas y configuración

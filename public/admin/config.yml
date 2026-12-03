@@ -36,8 +36,9 @@ collections:
               - { label: Fecha (vacío = por confirmar), name: date, widget: datetime, date_format: 'YYYY-MM-DD', time_format: false, format: 'YYYY-MM-DD', required: false, default: '' }
               - { label: Hora (opcional, p. ej. 07:00), name: time, widget: string, required: false }
               - { label: Lugar, name: place, widget: string }
+              - { label: Dirección para el mapa (opcional; si falta se usa el lugar), name: address, widget: string, required: false }
               - { label: Categoría, name: category, widget: string, required: false }
-              - { label: Imagen, name: image, widget: image }
+              - { label: Imagen (opcional, solo fotos propias), name: image, widget: image, required: false }
               - { label: Descripción, name: description, widget: text }
           - label: Noticias
             name: noticias
@@ -49,7 +50,7 @@ collections:
               - { label: Fecha, name: date, widget: datetime, date_format: 'YYYY-MM-DD', time_format: false, format: 'YYYY-MM-DD' }
               - { label: Categoría, name: category, widget: string }
               - { label: Entradilla, name: summary, widget: text }
-              - { label: Imagen, name: image, widget: image }
+              - { label: Imagen (opcional, solo fotos propias), name: image, widget: image, required: false }
               - { label: Pie de foto, name: caption, widget: string, required: false }
               - { label: Texto (separa párrafos con una línea en blanco), name: body, widget: text }
           - label: Historia
@@ -60,7 +61,7 @@ collections:
               - { label: Año, name: year, widget: string }
               - { label: Título, name: title, widget: string }
               - { label: Texto, name: text, widget: text }
-              - { label: Imagen, name: image, widget: image }
+              - { label: Imagen (opcional, solo fotos propias), name: image, widget: image, required: false }
           - label: Galería
             name: galeria
             widget: list
@@ -89,8 +90,7 @@ collections:
               - { label: Años en la agrupación, name: years, widget: string }
               - { label: Bloque, name: group, widget: string }
               - { label: Descripción, name: description, widget: text }
-              - { label: Foto, name: image, widget: image }
-              - { label: Silueta (PNG sin fondo), name: silhouette, widget: image }
+              - { label: Foto (opcional, solo fotos propias), name: image, widget: image, required: false }
           - label: Filas
             name: filas
             widget: list
@@ -98,18 +98,11 @@ collections:
               - { label: Nombre, name: name, widget: string }
               - { label: Lema, name: label, widget: string }
               - { label: Descripción, name: description, widget: text }
-              - { label: Foto, name: image, widget: image }
-          - label: Siluetas de la ruleta de filas
-            name: siluetasFilas
-            widget: list
-            summary: '{{rank}}'
-            fields:
-              - { label: Silueta (PNG sin fondo), name: src, widget: image }
-              - { label: Fila (igual al nombre de una fila), name: rank, widget: string }
+              - { label: Foto (opcional, solo fotos propias), name: image, widget: image, required: false }
           - label: Indumentaria
             name: indumentaria
             widget: list
             fields:
               - { label: Nombre, name: name, widget: string }
               - { label: Descripción, name: description, widget: text }
-              - { label: Foto, name: image, widget: image }
+              - { label: Foto (opcional, solo fotos propias), name: image, widget: image, required: false }

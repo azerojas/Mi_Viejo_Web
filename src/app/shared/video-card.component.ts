@@ -11,7 +11,7 @@ import { RevealDirective } from './reveal.directive';
       <div class="video-frame">
         <iframe [src]="embed()" [title]="title()" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
       </div>
-      <div class="card-body"><p class="kicker">{{ kicker() }}</p><h3>{{ title() }}</h3></div>
+      <div class="card-body"><p class="kicker">{{ kicker() }}</p><h2>{{ title() }}</h2></div>
     </article>
   `,
 })

@@ -32,7 +32,7 @@ export class SeoService {
     const detail = path.startsWith('eventos/') ? this.content.event(id) : path.startsWith('noticias/') ? this.content.news(id) : undefined;
     const description = detail ? ('summary' in detail ? detail.summary : detail.description) : ((route.data['description'] as string | undefined) ?? DEFAULT_DESCRIPTION);
     const origin = this.doc.location.origin;
-    const image = origin + (detail ? img(detail.image) : DEFAULT_IMAGE);
+    const image = origin + (detail?.image ? img(detail.image) : DEFAULT_IMAGE);
     const url = origin + this.doc.location.pathname;
     const title = this.title.getTitle();
 

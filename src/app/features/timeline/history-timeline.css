@@ -30,6 +30,8 @@
 .htl-media img { display: block; width: 100%; height: 100%; object-fit: cover; filter: grayscale(.8) brightness(.45); transform: scale(1.12); transition: transform 1.4s var(--ease), filter 1s ease; }
 .is-on .htl-media img { filter: none; transform: scale(1); }
 .htl-card:hover .htl-media img { transform: scale(1.05); }
+.htl-media-plain { aspect-ratio: auto; min-height: 5.5rem; background: radial-gradient(120% 140% at 0 0, #2c1d14, #1a120d 60%); }
+.htl-media-plain::after { display: none; }
 .htl-media::after { position: absolute; inset: 0; background: linear-gradient(0deg, #0a0807cc, transparent 55%); content: ''; }
 .htl-year { position: absolute; z-index: 1; bottom: .9rem; left: 1rem; padding: .3rem .8rem; border-radius: .7rem; background: var(--brand); color: #140c08; font: 700 1.5rem/1 var(--font-heading); }
 .htl-copy { display: grid; gap: .5rem; padding: clamp(1.25rem, 2.5vw, 1.6rem); }
@@ -45,3 +47,6 @@
   .htl-card, .is-right .htl-card { grid-column: 1; transform: translateX(1.5rem) scale(.97); }
   .htl-item.is-on .htl-card { transform: none; }
 }
+
+@keyframes pin-ring { 0% { box-shadow: 0 0 0 0 #d9794366; } 80%, 100% { box-shadow: 0 0 0 .9rem #d9794300; } }
+@media (prefers-reduced-motion: reduce) { .htl-track::before, .htl-fill, .htl-spark, .is-on .htl-node::after { animation: none; } }

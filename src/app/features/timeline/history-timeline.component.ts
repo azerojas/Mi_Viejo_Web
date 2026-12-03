@@ -28,10 +28,15 @@ import { HistoryItem } from '../../core/models';
           <span class="htl-node" aria-hidden="true"><i></i></span>
           <span class="htl-ghost" aria-hidden="true">{{ item.year }}</span>
           <article class="htl-card">
-            <div class="htl-media">
-              <img [src]="img(item.image)" [alt]="'Mi Viejo: ' + item.title" loading="lazy" />
-              <span class="htl-year">{{ item.year }}</span>
-            </div>
+            @if (item.image) {
+              <div class="htl-media">
+                <img [src]="img(item.image)" [alt]="'Mi Viejo: ' + item.title" loading="lazy" />
+                <span class="htl-year">{{ item.year }}</span>
+              </div>
+            } @else {
+              <!-- Sin foto: el año encabeza la tarjeta -->
+              <div class="htl-media htl-media-plain"><span class="htl-year">{{ item.year }}</span></div>
+            }
             <div class="htl-copy">
               <p class="kicker">Capítulo {{ (i + 1).toString().padStart(2, '0') }}</p>
               <h3>{{ item.title }}</h3>

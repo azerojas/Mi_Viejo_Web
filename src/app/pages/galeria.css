@@ -13,7 +13,7 @@
 .lightbox-btn { position: absolute; display: grid; width: 3rem; height: 3rem; place-items: center; border: 1px solid #ffffff33; border-radius: 50%; background: #0a0807cc; color: #fff; font-size: 1.5rem; line-height: 1; cursor: pointer; transition: border-color .2s, color .2s; }
 .lightbox-btn .icon { width: 1.4rem; height: 1.4rem; }
 .lightbox-btn:hover { border-color: var(--brand); color: var(--brand-light); }
-.lightbox-close { top: 1rem; right: 1rem; font-size: 1rem; }
+.lightbox-close { top: 1rem; right: 1rem; }
 .lightbox-prev { top: 50%; left: 1rem; transform: translateY(-50%); }
 .lightbox-next { top: 50%; right: 1rem; transform: translateY(-50%); }
 @keyframes fade { from { opacity: 0; } }

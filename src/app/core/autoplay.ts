@@ -1,11 +1,15 @@
-import { DestroyRef, Signal, inject, signal } from '@angular/core';
+import { DestroyRef, Signal, computed, inject, signal } from '@angular/core';
 
 /**
- * Avance automático reutilizable para carruseles: cuenta el tiempo solo mientras no está en pausa
- * y la pestaña está visible, y llama a `next` al cumplirse el intervalo. Debe crearse en un contexto de inyección.
+ * Avance automático reutilizable para carruseles. Debe crearse en un contexto de inyección.
+ * - `held`: pausa momentánea mientras el cursor o el foco están encima.
+ * Con movimiento reducido no arranca nunca.
  */
 export class Autoplay {
-  readonly paused = signal(false);
+  readonly held = signal(false);
+  /** Verdadero si el avance automático llegó a arrancar. */
+  readonly running = signal(false);
+  readonly paused = computed(() => this.held());
   private elapsed = 0;
   private timer?: number;
 
@@ -15,6 +19,7 @@ export class Autoplay {
 
   start(): void {
     if (this.timer !== undefined || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    this.running.set(true);
     this.timer = window.setInterval(() => {
       if (this.paused() || this.blocked?.() || document.hidden) return;
       this.elapsed += 100;
