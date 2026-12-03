@@ -1,0 +1,13 @@
+# Cambia el dominio por el real. Caddy obtiene y renueva el certificado HTTPS solo.
+api.miviejo.bo {
+	encode zstd gzip
+	reverse_proxy {
+		# Descubre todas las copias de la API (DNS de Docker) y reparte a la menos ocupada.
+		dynamic a api 3000 {
+			refresh 10s
+		}
+		lb_policy least_conn
+		health_uri /api/v1/health
+		health_interval 10s
+	}
+}

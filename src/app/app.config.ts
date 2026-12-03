@@ -3,6 +3,7 @@ import { provideRouter, withComponentInputBinding, withInMemoryScrolling } from 
 import { routes } from './app.routes';
 import { ContentService } from './core/content.service';
 import { SeoService } from './core/seo.service';
+import { SessionService } from './core/session.service';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -10,8 +11,11 @@ export const appConfig: ApplicationConfig = {
     // El contenido se carga una vez antes de mostrar la primera página.
     provideAppInitializer(async () => {
       const seo = inject(SeoService);
+      const session = inject(SessionService);
       await inject(ContentService).load();
       seo.init();
+      // La sesión se recupera en segundo plano: no retrasa la primera página.
+      void session.restore();
     }),
   ],
 };

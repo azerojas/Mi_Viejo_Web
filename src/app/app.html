@@ -16,7 +16,11 @@
     </details>
   </nav>
 
-  <a class="header-login" routerLink="/ingresar/" routerLinkActive="active"><app-icon name="user" /> Ingresar</a>
+  @if (session.loggedIn()) {
+    <a class="header-login" routerLink="/cuenta/" routerLinkActive="active"><app-icon name="user" /> Mi cuenta</a>
+  } @else {
+    <a class="header-login" routerLink="/ingresar/" routerLinkActive="active"><app-icon name="user" /> Ingresar</a>
+  }
   <a class="button button-primary header-cta" routerLink="/unete/">Únete</a>
 
   <button class="menu-button" type="button" (click)="menuOpen.set(!menuOpen())" [attr.aria-expanded]="menuOpen()" aria-controls="mobile-nav"
@@ -30,7 +34,7 @@
       @for (item of navigation; track item.href) {
         <a [routerLink]="item.href" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: item.href === '/' }">{{ item.label }}</a>
       }
-      <a routerLink="/ingresar/" routerLinkActive="active">Ingresar</a>
+      <a [routerLink]="session.loggedIn() ? '/cuenta/' : '/ingresar/'" routerLinkActive="active">{{ session.loggedIn() ? 'Mi cuenta' : 'Ingresar' }}</a>
       <a class="button button-primary" routerLink="/unete/">Únete a la familia</a>
     </nav>
   }

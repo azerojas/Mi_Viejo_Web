@@ -55,3 +55,10 @@
 .login-event strong { font: 700 1.2rem/1.05 var(--font-heading); text-transform: uppercase; }
 .login-event small { color: var(--text-soft); font-size: .8rem; }
 .login-event:not(:has(img)) { grid-template-columns: 1fr; padding-inline: 1rem; }
+
+/* Estados con API */
+.login-form { display: grid; gap: 1.2rem; }
+.login-notice.is-ok { border-color: #25d36659; background: #25d3661a; color: #c9f5d9; }
+.login-notice.is-error { border-color: #e5675b66; background: #e5675b1a; color: #ffc9c2; }
+.login-card .button-ghost { width: 100%; }
+.field-hint { color: #ffffff80; font-size: .78rem; }

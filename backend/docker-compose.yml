@@ -1,0 +1,81 @@
+# Entorno completo: 2 copias de la API detrás de Caddy (HTTPS automático), worker de correos, PostgreSQL y Redis.
+# Uso: copia .env.example a .env, completa los secretos y ejecuta `docker compose up -d --build`.
+name: mi-viejo
+
+x-api: &api
+  build: .
+  env_file: .env
+  environment:
+    NODE_ENV: production
+    DATABASE_URL: postgres://mi_viejo:${POSTGRES_PASSWORD}@pgbouncer:5432/mi_viejo
+    REDIS_URL: redis://:${REDIS_PASSWORD}@redis:6379
+    TRUST_PROXY: 1
+  depends_on:
+    migrate: { condition: service_completed_successfully }
+    redis: { condition: service_healthy }
+  restart: unless-stopped
+  read_only: true
+  security_opt: [no-new-privileges:true]
+  deploy: { resources: { limits: { memory: 512m } } }
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: mi_viejo
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Define POSTGRES_PASSWORD en .env}
+      POSTGRES_DB: mi_viejo
+    # Límites en el servidor: con PgBouncer los parámetros de conexión no llegan a PostgreSQL.
+    command: [postgres, -c, statement_timeout=10s, -c, idle_in_transaction_session_timeout=15s, -c, max_connections=100]
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck: { test: [CMD-SHELL, pg_isready -U mi_viejo], interval: 5s, retries: 10 }
+    restart: unless-stopped
+
+  # Agrupa conexiones: muchas instancias de la API comparten pocas conexiones reales a PostgreSQL.
+  pgbouncer:
+    image: edoburu/pgbouncer:latest
+    environment:
+      DATABASE_URL: postgres://mi_viejo:${POSTGRES_PASSWORD}@postgres:5432/mi_viejo
+      POOL_MODE: transaction
+      MAX_CLIENT_CONN: 1000
+      DEFAULT_POOL_SIZE: 40
+      AUTH_TYPE: scram-sha-256
+      IGNORE_STARTUP_PARAMETERS: statement_timeout,idle_in_transaction_session_timeout
+    depends_on: { postgres: { condition: service_healthy } }
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    command: [redis-server, --requirepass, "${REDIS_PASSWORD:?Define REDIS_PASSWORD en .env}", --maxmemory, 256mb, --maxmemory-policy, noeviction, --appendonly, "yes"]
+    volumes: [redisdata:/data]
+    healthcheck: { test: [CMD-SHELL, "redis-cli -a $$REDIS_PASSWORD ping | grep PONG"], interval: 5s, retries: 10 }
+    environment: { REDIS_PASSWORD: "${REDIS_PASSWORD}" }
+    restart: unless-stopped
+
+  migrate:
+    build: .
+    command: [node, dist/db/migrate.js]
+    environment:
+      DATABASE_URL: postgres://mi_viejo:${POSTGRES_PASSWORD}@postgres:5432/mi_viejo
+    depends_on: { postgres: { condition: service_healthy } }
+    restart: "no"
+
+  api:
+    <<: *api
+    deploy:
+      replicas: 2
+      resources: { limits: { memory: 512m } }
+
+  worker:
+    <<: *api
+    command: [node, dist/worker.js]
+
+  # Proxy con HTTPS automático (Let's Encrypt). Sirve la API bajo el mismo dominio del sitio: /api → api.
+  caddy:
+    image: caddy:2-alpine
+    ports: ["80:80", "443:443"]
+    volumes: [./Caddyfile:/etc/caddy/Caddyfile:ro, caddydata:/data]
+    depends_on: [api]
+    restart: unless-stopped
+
+volumes: { pgdata: {}, redisdata: {}, caddydata: {} }

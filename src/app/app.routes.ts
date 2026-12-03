@@ -26,6 +26,10 @@ export const routes: Routes = [
   { path: 'noticias/:id', loadComponent: () => import('./pages/noticias').then((m) => m.NoticiaPage), title: detailTitle('news', 'Noticia no encontrada') },
   { path: 'unete', loadComponent: () => import('./pages/formulario').then((m) => m.FormularioPage), title: t('Únete'), data: { description: 'Inscríbete en Caporales Mi Viejo. No necesitas experiencia previa.' } },
   { path: 'contacto', redirectTo: 'unete' },
+  { path: 'cuenta', loadComponent: () => import('./pages/cuenta').then((m) => m.CuentaPage), title: t('Mi cuenta'), data: { description: 'Tu cuenta de miembro de Caporales Mi Viejo.' } },
+  { path: 'activar', loadComponent: () => import('./pages/clave').then((m) => m.ClavePage), title: t('Activa tu cuenta'), data: { mode: 'activar', description: 'Crea tu contraseña de miembro.' } },
+  { path: 'restablecer', loadComponent: () => import('./pages/clave').then((m) => m.ClavePage), title: t('Nueva contraseña'), data: { mode: 'restablecer', description: 'Restablece tu contraseña.' } },
+  { path: 'recuperar', loadComponent: () => import('./pages/clave').then((m) => m.RecuperarPage), title: t('Recuperar contraseña'), data: { description: 'Recupera el acceso a tu cuenta.' } },
   { path: 'ingresar', loadComponent: () => import('./pages/ingresar').then((m) => m.IngresarPage), title: t('Ingresar'), data: { description: 'Acceso de miembros de Caporales Mi Viejo.' } },
   {
     path: 'gracias', loadComponent: () => import('./pages/mensaje').then((m) => m.MessagePage), title: t('Gracias'),

@@ -1,4 +1,10 @@
-/** Clave de Web3Forms (https://web3forms.com). Sin ella los formularios no pueden enviar mensajes. */
+/**
+ * URL de la API propia (carpeta backend/), p. ej. 'https://api.miviejo.bo/api/v1' o 'http://localhost:3000/api/v1' en desarrollo.
+ * Vacía = sitio sin backend: el login avisa que no está habilitado y el formulario Únete usa Web3Forms.
+ */
+export const API_URL = '';
+
+/** Clave de Web3Forms (https://web3forms.com). Solo se usa si API_URL está vacía. */
 export const WEB3FORMS_KEY = '';
 
 /** Archivo con todo el contenido editable del sitio (se sirve desde `public/`). */

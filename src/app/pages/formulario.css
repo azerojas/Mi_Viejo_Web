@@ -77,3 +77,6 @@ input:user-invalid, select:user-invalid, textarea:user-invalid { border-color: #
   .join-submit .button { flex: 1 1 100%; min-width: 0; }
   .join-submit-wa { justify-content: center; width: 100%; }
 }
+
+/* Campo trampa fuera de la vista (no display:none: algunos bots lo detectan) */
+.hp { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }

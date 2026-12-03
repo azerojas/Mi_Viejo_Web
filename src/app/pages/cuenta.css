@@ -1,0 +1,19 @@
+.account-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 32rem); align-items: start; gap: clamp(2rem, 6vw, 5rem); max-width: 64rem; }
+.account-head { display: grid; justify-items: start; gap: 1.1rem; }
+.account-head h1 { font-size: clamp(2.6rem, 5.5vw, 4.4rem); line-height: .92; text-transform: uppercase; }
+.account-facts { display: grid; gap: .55rem; color: #ffffffd9; font-size: .92rem; font-weight: 600; }
+.account-facts li { display: flex; align-items: center; gap: .6rem; }
+.account-facts .icon { width: 1.1rem; height: 1.1rem; color: var(--brand); }
+.account-card { gap: 1rem; }
+.account-empty { color: var(--text-soft); font: 400 1.05rem/1.5 var(--font-serif); }
+.account-list { display: grid; gap: .75rem; }
+.account-list li { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: .9rem; padding: .7rem; border: 1px solid #ffffff1a; border-radius: 1rem; background: #0a080799; }
+.account-list li:not(:has(img)) { grid-template-columns: 1fr auto; padding-inline: 1rem; }
+.account-list img { width: 3.2rem; height: 4rem; border-radius: .5rem; object-fit: cover; }
+.account-list div { display: grid; gap: .2rem; min-width: 0; }
+.account-list strong { font: 700 1.1rem/1.1 var(--font-heading); text-transform: uppercase; }
+.account-list a:hover strong { color: var(--brand-light); }
+.account-list small { color: var(--text-soft); font-size: .8rem; }
+.account-cancel { min-height: 2.75rem; border: 1px solid #ffffff2e; border-radius: 999px; padding: .4rem .9rem; background: none; color: #ffffffcc; font: 650 .8rem var(--font-sans); cursor: pointer; transition: border-color .2s, color .2s; }
+.account-cancel:hover { border-color: #e5675b; color: #ffc9c2; }
+@media (max-width: 860px) { .account-layout { grid-template-columns: minmax(0, 32rem); justify-content: center; } }

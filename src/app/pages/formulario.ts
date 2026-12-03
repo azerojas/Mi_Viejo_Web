@@ -2,6 +2,7 @@ import { Component, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { WEB3FORMS_KEY, whatsappLink } from '../core/config';
 import { ContentService } from '../core/content.service';
+import { ApiError, SessionService } from '../core/session.service';
 import { IconComponent } from '../shared/icon.component';
 import { PageHeroComponent } from '../shared/page-hero.component';
 
@@ -111,6 +112,9 @@ const MESSAGE_MAX = 1500;
             }
           </fieldset>
 
+          <!-- Campo trampa: invisible para personas; los bots lo llenan y su envío se descarta. -->
+          <label class="hp" aria-hidden="true">Sitio web<input name="website" tabindex="-1" autocomplete="off" /></label>
+
           <fieldset>
             <legend><span>03</span> Cuéntanos más</legend>
             <label class="field">
@@ -135,6 +139,7 @@ const MESSAGE_MAX = 1500;
 })
 export class FormularioPage {
   private readonly router = inject(Router);
+  private readonly session = inject(SessionService);
   private readonly content = inject(ContentService).content();
   readonly copy = COPY;
   readonly steps = STEPS;
@@ -165,6 +170,7 @@ export class FormularioPage {
     event.preventDefault();
     const form = event.target as HTMLFormElement;
     if (!form.reportValidity()) return;
+    if (this.session.enabled) return this.sendToApi(form);
     if (!WEB3FORMS_KEY) {
       this.fail('El formulario todavía no está habilitado. Mientras tanto, escríbenos por WhatsApp o por nuestras redes sociales.');
       return;
@@ -181,6 +187,18 @@ export class FormularioPage {
       void this.router.navigateByUrl('/gracias/');
     } catch {
       this.fail('No pudimos enviar tu mensaje. Revisa tu conexión e inténtalo nuevamente.');
+    }
+  }
+
+  /** Con backend propio: JSON a /join-requests (validado y con límite de envíos en el servidor). */
+  private async sendToApi(form: HTMLFormElement): Promise<void> {
+    const data = Object.fromEntries(new FormData(form)) as Record<string, string>;
+    this.status.set('sending');
+    try {
+      await this.session.submitJoin({ ...data, consentimiento: data['consentimiento'] === 'on', fila: data['fila'] || undefined, message: data['message'] || undefined });
+      void this.router.navigateByUrl('/gracias/');
+    } catch (err) {
+      this.fail(err instanceof ApiError && err.status !== 0 ? err.message : 'No pudimos enviar tu solicitud. Revisa tu conexión e inténtalo nuevamente.');
     }
   }
 
