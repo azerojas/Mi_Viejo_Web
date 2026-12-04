@@ -16,7 +16,7 @@ npm run build && npm start
 
 La BD en memoria carga los eventos y noticias de `public/content/contenido.json`. También carga **entradas ficticias**, con precios y cupos inventados, para «La Vieja Escuela» y el «XXIV Aniversario», y **6 productos ficticios** para la tienda de ropa y accesorios (nombres, precios, tallas, colores y stock inventados, sin fotos).
 
-Crea dos cuentas de demostración, ambas con la clave `demo-mi-viejo-2026`:
+Crea dos cuentas de demostración, ambas con la clave `Demo123!`:
 - `admin@miviejo.test` (administración)
 - `fraterno@miviejo.test` (Diego Flores, fraterno)
 

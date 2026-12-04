@@ -53,9 +53,9 @@ async function createMemoryDb(): Promise<{ db: Db; end: () => Promise<void> }> {
     { email: 'admin@miviejo.test', fullName: 'Administración (demo)', role: 'admin' as const },
     { email: 'fraterno@miviejo.test', fullName: 'Diego Flores (demo)', role: 'fraterno' as const },
   ];
-  const passwordHash = await hashPassword('demo-mi-viejo-2026');
+  const passwordHash = await hashPassword('Demo123!');
   for (const u of demo) await db.insert(schema.users).values({ ...u, passwordHash, status: 'active' }).onConflictDoNothing();
-  new Logger('Database').warn('BD EN MEMORIA (solo desarrollo): se borra al cerrar. Cuentas demo: admin@ y fraterno@miviejo.test, clave «demo-mi-viejo-2026».');
+  new Logger('Database').warn('BD EN MEMORIA (solo desarrollo): se borra al cerrar. Cuentas demo: admin@ y fraterno@miviejo.test, clave «Demo123!».');
   return { db, end: () => client.close() };
 }
 
