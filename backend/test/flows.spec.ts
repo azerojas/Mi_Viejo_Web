@@ -1,7 +1,8 @@
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { eq } from 'drizzle-orm';
-import { events, users } from '../src/db/schema';
+import { enrollments, events, users } from '../src/db/schema';
+import { EventsService } from '../src/modules/events/events.service';
 import { TokenService } from '../src/modules/auth/token.service';
 import { createTestApp, createUser, type TestApp } from './setup';
 
@@ -101,11 +102,20 @@ describe('Flujos de negocio', () => {
     const again = await http.post('/api/v1/events/ensayo-general/enrollments').set('Authorization', bearer({ id: winner.id, role: 'member' })).expect(200);
     expect(again.body.created).toBe(false);
 
+    // Cada inscripción trae su QR: un código secreto, único, que también aparece en «mis inscripciones».
+    const first = results.find((r) => r.status === 201)!.body.code as string;
+    expect(first).toMatch(/^[A-Za-z0-9_-]{22}$/);
+    expect(again.body.code).toBe(first);
+    expect(new Set(results.filter((r) => r.status === 201).map((r) => r.body.code)).size).toBe(3);
+    const mine = await http.get('/api/v1/me/enrollments').set('Authorization', bearer({ id: winner.id, role: 'member' })).expect(200);
+    expect(mine.body[0].code).toBe(first);
+
     // Cancelar devuelve el cupo; cancelar de nuevo no resta dos veces.
     await http.delete('/api/v1/events/ensayo-general/enrollments/me').set('Authorization', bearer({ id: winner.id, role: 'member' })).expect(204);
     await http.delete('/api/v1/events/ensayo-general/enrollments/me').set('Authorization', bearer({ id: winner.id, role: 'member' })).expect(204);
     const [after] = await t.db.select().from(events).where(eq(events.slug, 'ensayo-general'));
     expect(after.seatsTaken).toBe(2);
+    expect((await http.get('/api/v1/me/enrollments').set('Authorization', bearer({ id: winner.id, role: 'member' })).expect(200)).body).toEqual([]);
 
     // El cupo no puede bajar por debajo de lo ya confirmado (restricción de la BD).
     await http.patch(`/api/v1/admin/events/${after.id}`).set('Authorization', adminAuth()).send({ capacity: 1 }).expect(409);
@@ -113,6 +123,89 @@ describe('Flujos de negocio', () => {
     await http.delete(`/api/v1/admin/events/${after.id}`).set('Authorization', adminAuth()).expect(409);
     const list = await http.get(`/api/v1/admin/events/${after.id}/enrollments`).set('Authorization', adminAuth()).expect(200);
     expect(list.body.total).toBe(2);
+  });
+
+  it('inscribirse de nuevo tras cancelar da un QR nuevo (el anterior deja de valer)', async () => {
+    const p = await createUser(t.db, { email: 'vuelve@ejemplo.com' });
+    await http.post('/api/v1/admin/events').set('Authorization', adminAuth()).send({ slug: 'peña', title: 'Peña', description: 'd', place: 'Lugar', date: '2099-02-01' }).expect(400);
+    await http.post('/api/v1/admin/events').set('Authorization', adminAuth()).send({ slug: 'pena-folklorica', title: 'Peña', description: 'd', place: 'Lugar', date: '2099-02-01' }).expect(201);
+    const auth = bearer({ id: p.id, role: 'member' });
+    const one = await http.post('/api/v1/events/pena-folklorica/enrollments').set('Authorization', auth).expect(201);
+    await http.delete('/api/v1/events/pena-folklorica/enrollments/me').set('Authorization', auth).expect(204);
+    const two = await http.post('/api/v1/events/pena-folklorica/enrollments').set('Authorization', auth).expect(201);
+    expect(two.body.code).not.toBe(one.body.code);
+    await t.queue.drain();
+    const mail = t.mailer.outbox.filter((m) => m.template === 'enrollment' && m.to === 'vuelve@ejemplo.com').at(-1);
+    expect((mail!.data as { link: string }).link).toMatch(/\/mis-compras\/$/);
+  });
+
+  it('inscripción con costo: monto y moneda del evento, cupo retenido, QR solo tras pagar', async () => {
+    await http.post('/api/v1/admin/events').set('Authorization', adminAuth()).send({ slug: 'cuota-mala', title: 'X', description: 'd', place: 'Lugar', feeCents: 0 }).expect(400);
+    await http.post('/api/v1/admin/events').set('Authorization', adminAuth()).send({ slug: 'cuota-mala', title: 'X', description: 'd', place: 'Lugar', feeCents: 3000, currency: 'EUR' }).expect(400);
+    await http.post('/api/v1/admin/events').set('Authorization', adminAuth()).send({ slug: 'recorrido-pago', title: 'Recorrido', description: 'd', place: 'Lugar', date: '2099-03-01', capacity: 1, feeCents: 1500, currency: 'USD' }).expect(201);
+    const pub = await http.get('/api/v1/events/recorrido-pago').expect(200);
+    expect(pub.body).toMatchObject({ feeCents: 1500, currency: 'USD' });
+
+    const p = await createUser(t.db, { email: 'paga@ejemplo.com' });
+    const auth = bearer({ id: p.id, role: 'member' });
+    const r = await http.post('/api/v1/events/recorrido-pago/enrollments').set('Authorization', auth).expect(201);
+    expect(r.body).toMatchObject({ status: 'pending', code: null, amountCents: 1500, currency: 'USD' });
+    // Repetir no crea otra ni toma otro cupo; el cupo queda retenido para los demás.
+    const again = await http.post('/api/v1/events/recorrido-pago/enrollments').set('Authorization', auth).expect(200);
+    expect(again.body.id).toBe(r.body.id);
+    const other = await createUser(t.db, { email: 'sin-cupo@ejemplo.com' });
+    expect((await http.post('/api/v1/events/recorrido-pago/enrollments').set('Authorization', bearer({ id: other.id, role: 'member' })).expect(409)).body.code).toBe('event_full');
+
+    // Otra persona no ve ni paga la inscripción ajena.
+    await http.get(`/api/v1/me/enrollments/${r.body.id}`).set('Authorization', bearer({ id: other.id, role: 'member' })).expect(404);
+    await http.post(`/api/v1/me/enrollments/${r.body.id}/simulated-confirm`).set('Authorization', auth).send({ outcome: 'approved' }).expect(409);
+    await http.post(`/api/v1/me/enrollments/${r.body.id}/pay`).set('Authorization', auth).expect(200);
+    await http.post(`/api/v1/me/enrollments/${r.body.id}/simulated-confirm`).set('Authorization', auth).send({ outcome: 'rejected' }).expect(402);
+    const paid = await http.post(`/api/v1/me/enrollments/${r.body.id}/simulated-confirm`).set('Authorization', auth).send({ outcome: 'approved' }).expect(200);
+    expect(paid.body).toMatchObject({ status: 'confirmed', amountCents: 1500, currency: 'USD' });
+    expect(paid.body.code).toMatch(/^[A-Za-z0-9_-]{22}$/);
+    expect(paid.body.paidAt).toBeTruthy();
+    await t.queue.drain();
+    const mail = t.mailer.outbox.filter((m) => m.template === 'enrollment' && m.to === 'paga@ejemplo.com');
+    expect(mail).toHaveLength(1);
+    expect((mail[0].data as { paid: string }).paid).toBe('US$ 15.00');
+    // Pagada no se cancela desde el sitio (habría que devolver el dinero).
+    expect((await http.delete('/api/v1/events/recorrido-pago/enrollments/me').set('Authorization', auth).expect(409)).body.code).toBe('enrollment_paid');
+  });
+
+  it('inscripción con costo sin pagar: vence, libera el cupo y se puede volver a pedir', async () => {
+    await http.post('/api/v1/admin/events').set('Authorization', adminAuth()).send({ slug: 'cuota-vence', title: 'Vence', description: 'd', place: 'Lugar', date: '2099-03-02', capacity: 1, feeCents: 3000 }).expect(201);
+    const p = await createUser(t.db, { email: 'tarde@ejemplo.com' });
+    const auth = bearer({ id: p.id, role: 'member' });
+    const r = await http.post('/api/v1/events/cuota-vence/enrollments').set('Authorization', auth).expect(201);
+    expect(r.body).toMatchObject({ amountCents: 3000, currency: 'BOB' });
+    await http.post(`/api/v1/me/enrollments/${r.body.id}/pay`).set('Authorization', auth).expect(200);
+    await t.db.update(enrollments).set({ expiresAt: new Date(Date.now() - 1000) }).where(eq(enrollments.id, r.body.id));
+    expect((await http.post(`/api/v1/me/enrollments/${r.body.id}/simulated-confirm`).set('Authorization', auth).send({ outcome: 'approved' }).expect(409)).body.code).toBe('enrollment_expired');
+    expect((await http.get('/api/v1/me/enrollments').set('Authorization', auth).expect(200)).body).toEqual([]);
+    expect(await t.app.get(EventsService).expireStale()).toBe(1);
+    const [e] = await t.db.select().from(events).where(eq(events.slug, 'cuota-vence'));
+    expect(e.seatsTaken).toBe(0);
+    const back = await http.post('/api/v1/events/cuota-vence/enrollments').set('Authorization', auth).expect(201);
+    expect(back.body).toMatchObject({ status: 'pending', id: r.body.id });
+    // Cancelar la que espera pago devuelve el cupo.
+    await http.delete('/api/v1/events/cuota-vence/enrollments/me').set('Authorization', auth).expect(204);
+    const [after] = await t.db.select().from(events).where(eq(events.slug, 'cuota-vence'));
+    expect(after.seatsTaken).toBe(0);
+  });
+
+  it('mi cuenta: cambio mi nombre y celular, pero no mi correo ni mi rol', async () => {
+    const p = await createUser(t.db, { email: 'perfil@ejemplo.com', fullName: 'Nombre Viejo' });
+    const auth = bearer({ id: p.id, role: 'member' });
+    const r = await http.patch('/api/v1/auth/me').set('Authorization', auth).send({ fullName: 'Ana Mamani', phone: '+591 71234567' }).expect(200);
+    expect(r.body).toMatchObject({ fullName: 'Ana Mamani', phone: '+591 71234567', email: 'perfil@ejemplo.com', role: 'member' });
+    await http.patch('/api/v1/auth/me').set('Authorization', auth).send({ role: 'admin' }).expect(400);
+    await http.patch('/api/v1/auth/me').set('Authorization', auth).send({ email: 'otro@ejemplo.com' }).expect(400);
+    await http.patch('/api/v1/auth/me').set('Authorization', auth).send({ phone: 'llámame' }).expect(400);
+    await http.patch('/api/v1/auth/me').set('Authorization', auth).send({}).expect(400);
+    await http.patch('/api/v1/auth/me').send({ fullName: 'Sin sesión' }).expect(401);
+    const [row] = await t.db.select().from(users).where(eq(users.id, p.id));
+    expect(row).toMatchObject({ fullName: 'Ana Mamani', email: 'perfil@ejemplo.com', role: 'member' });
   });
 
   it('no se inscribe en eventos cerrados o inexistentes', async () => {

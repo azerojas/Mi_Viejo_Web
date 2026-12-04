@@ -1,8 +1,12 @@
+import { isDevMode } from '@angular/core';
+
 /**
- * URL de la API propia (carpeta backend/), p. ej. 'https://api.miviejo.bo/api/v1' o 'http://localhost:3000/api/v1' en desarrollo.
- * Vacía = sitio sin backend: el login avisa que no está habilitado y el formulario Únete usa Web3Forms.
+ * URL de la API propia (carpeta backend/), p. ej. 'https://api.miviejo.bo/api/v1'.
+ * En desarrollo (`ng serve`) se usa la API local de backend/ (`npm run start:dev`, puerto 3000).
+ * Vacía en producción = sitio sin backend: el login avisa que no está habilitado y el formulario Únete usa Web3Forms.
  */
-export const API_URL = '';
+const PRODUCTION_API_URL = '';
+export const API_URL = isDevMode() ? 'http://localhost:3000/api/v1' : PRODUCTION_API_URL;
 
 /** Clave de Web3Forms (https://web3forms.com). Solo se usa si API_URL está vacía. */
 export const WEB3FORMS_KEY = '';

@@ -67,11 +67,19 @@ export class JoinRequestsService {
           const [exists] = await tx.select({ id: joinRequests.id }).from(joinRequests).where(eq(joinRequests.id, id));
           throw exists ? Conflict('already_reviewed', 'Esta solicitud ya fue revisada.') : NotFound('Solicitud');
         }
-        const [user] = await tx
-          .insert(users)
-          .values({ email: req.email, fullName: req.fullName, phone: req.phone, branch: req.branch, row: req.preferredRow && req.preferredRow !== 'Aún no sé' ? req.preferredRow : null, role, status: 'invited' })
-          .returning();
-        await this.auth.sendInvite(user, tx);
+        const profile = { phone: req.phone, branch: req.branch, row: req.preferredRow && req.preferredRow !== 'Aún no sé' ? req.preferredRow : null, role };
+        const [fraterno] = await tx.select().from(users).where(and(eq(users.email, req.email), eq(users.role, 'fraterno')));
+        let user: typeof users.$inferSelect;
+        if (fraterno) {
+          // Ya tenía cuenta de fraterno: pasa a la comparsa con la misma cuenta. Si no había confirmado su correo,
+          // recibe la invitación (que también le permite crear la contraseña).
+          const status = fraterno.status === 'unverified' ? 'invited' : fraterno.status;
+          [user] = await tx.update(users).set({ ...profile, status }).where(eq(users.id, fraterno.id)).returning();
+          if (status === 'invited') await this.auth.sendInvite(user, tx);
+        } else {
+          [user] = await tx.insert(users).values({ email: req.email, fullName: req.fullName, ...profile, status: 'invited' }).returning();
+          await this.auth.sendInvite(user, tx);
+        }
         await this.audit.record({ actorId, action: 'join.approve', entity: 'join_request', entityId: id, meta: { userId: user.id, role }, ip }, tx);
         return { userId: user.id, email: user.email, status: user.status };
       });

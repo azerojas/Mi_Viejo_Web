@@ -8,6 +8,34 @@
       "when": 1796333103614,
       "tag": "0000_inicial",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796335376793,
+      "tag": "0001_tienda",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796345965709,
+      "tag": "0002_tienda_ropa",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796423499468,
+      "tag": "0003_inscripcion_qr",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796425323441,
+      "tag": "0004_inscripcion_cuota",
+      "breakpoints": true
     }
   ]
 }

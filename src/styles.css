@@ -189,9 +189,7 @@ h1 em, h2 em { color: var(--brand); font: italic 500 1.08em/1 var(--font-serif);
   .reveal { opacity: 1; transform: none; }
 }
 
-/* Botón y acceso flotante de WhatsApp (verde de la marca WhatsApp, reconocible de inmediato) */
-.button-wa { background: #25d366; color: #062b14; box-shadow: 0 .5rem 1.25rem #25d36633; }
-.button-wa:hover { background: #3be07a; box-shadow: 0 .7rem 1.6rem #25d3664d; }
+/* Acceso flotante de WhatsApp, el único del sitio (verde de la marca WhatsApp, reconocible de inmediato) */
 .wa-float { position: fixed; z-index: 40; right: clamp(1rem, 2.5vw, 1.75rem); bottom: clamp(1rem, 2.5vw, 1.75rem); display: inline-flex; min-height: 3.5rem; align-items: center; gap: .6rem; border-radius: 999px; padding: .5rem 1.25rem .5rem .55rem; background: #25d366; color: #062b14; font: 750 .88rem/1 var(--font-sans); box-shadow: 0 .9rem 2rem -.5rem #000, 0 .4rem 1.4rem #25d36640; transition: transform .25s var(--ease), box-shadow .25s; }
 .wa-float:hover { box-shadow: 0 1rem 2.2rem -.5rem #000, 0 .5rem 1.8rem #25d36666; transform: translateY(-3px); }
 .wa-float .icon { display: grid; width: 2.5rem; height: 2.5rem; place-items: center; border-radius: 50%; background: #062b14; color: #25d366; }

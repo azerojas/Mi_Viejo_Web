@@ -75,6 +75,8 @@
 .evcard-body h3 a:hover { color: var(--brand-light); }
 .evcard-foot { display: flex; align-items: center; justify-content: space-between; gap: .75rem; margin-top: auto; padding-top: .9rem; border-top: 1px solid var(--line); }
 .evcard-status { display: inline-flex; align-items: center; gap: .45rem; color: #bff0cc; font-size: .72rem; font-weight: 800; letter-spacing: .06em; }
+.evcard-status.is-out { color: var(--text-soft); }
+.evcard-cta .icon { width: 1rem; height: 1rem; }
 .evcard-cta { min-height: 2.4rem; padding: .5rem 1rem; font-size: .8rem; }
 
 @media (max-width: 860px) {

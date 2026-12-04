@@ -75,6 +75,31 @@ Cada control indica dónde vive en el código y qué prueba lo verifica (`test/*
 - La CI (`.github/workflows/ci.yml`) falla ante vulnerabilidades altas en producción.
 - Carga medida (una instancia, BD en memoria, mismo equipo que el generador): **1000 conexiones simultáneas durante 15 s → 34 329 respuestas, 0 errores, ~2300 peticiones/s, p50 437 ms, p99 1,2 s**. Son 1000 conexiones pidiendo sin pausa; 1000 personas reales generan un 10 % de esa carga. Repetir con `load/k6.js` contra el entorno de pruebas con PostgreSQL real.
 
+## Fases 9 a 13: cuentas de fraterno y venta de entradas
+
+Detalle del diseño en [PLAN-TIENDA.md](PLAN-TIENDA.md). Pruebas en `test/shop.spec.ts`.
+
+- **Registro sin contraseña previa**: la contraseña se crea al abrir el enlace del correo, nunca al registrarse. Si se pidiera antes, alguien podría registrar el correo de otra persona con una clave propia y quedarse con la cuenta (y sus QR) cuando el dueño confirmara.
+  - La respuesta es la misma exista o no el correo. Al dueño de una cuenta existente le llega un aviso, con enfriamiento de 10 minutos.
+  - Hay un campo trampa contra bots, aceptación obligatoria de términos y un límite de 5 registros cada 15 min.
+  - La ruta de regreso solo admite rutas internas (sin redirección abierta).
+  - Prueba: *registro → correo → contraseña → sesión; misma respuesta si el correo ya existe*.
+- **El precio lo pone el servidor**: el pedido solo trae tipo y cantidad. Los DTO `strictObject` rechazan `priceCents` y `totalCents`. El precio queda congelado en `order_items`.
+- **Sin sobreventa**: un único `UPDATE … SET sold = sold + n WHERE sold + n <= capacity` por tipo y `CHECK (sold <= capacity)` en la BD. Prueba: *12 personas a la vez por las 4 entradas que quedan → exactamente 4*.
+- **Tope por persona** (10 por evento): las compras de un mismo usuario se procesan de a una gracias a `SELECT … FOR UPDATE` sobre su fila, así que no se puede saltar el tope con peticiones en paralelo.
+- **Idempotencia**: la cabecera `Idempotency-Key` garantiza que un doble clic o un reintento devuelvan la misma orden. Una nueva reserva para el mismo evento cancela la anterior y libera su cupo.
+- **Retención de 10 min**: cada minuto se vencen las reservas sin pagar con `FOR UPDATE SKIP LOCKED`, que es seguro con varias réplicas. El cupo se devuelve una sola vez, al salir de `pending`.
+- **Confirmación del pago**: es condicionada a `pending` y exige el mismo proveedor, la misma referencia y el mismo monto.
+  - Repetirla no emite más entradas.
+  - Un pago que llega tarde o con otro monto se rechaza y queda auditado (`order.payment_unmatched`) para revisarlo y devolverlo.
+  - Pruebas: *una reserva vencida…*, *un monto distinto…*.
+- **Pago simulado**: con un proveedor real, la ruta `/payments/simulated/confirm` responde 404. En producción la API no arranca con el simulado salvo `ALLOW_SIMULATED_PAYMENTS=true`, porque entrega entradas sin cobrar.
+  - El proveedor real deberá confirmar por un webhook firmado, verificado en el servidor, que llame a `ShopService.confirmPaid`.
+- **Sin acceso a lo ajeno (BOLA)**: las órdenes y entradas se buscan por `id` y usuario a la vez, y quien no es dueño recibe 404. Prueba: *cada quien ve y paga solo lo suyo*.
+- **Código del QR**: son 128 bits aleatorios, únicos en la BD, imposibles de adivinar. El QR se dibuja en el navegador como SVG, sin `innerHTML` ni imágenes `data:`.
+- **Límite por persona, no por IP**: con sesión, el límite de peticiones se cuenta por usuario (JWT verificado); sin sesión, por IP. En un evento cientos de personas comparten el mismo wifi.
+- **Sin atajos**: un evento con entradas rechaza la inscripción gratuita (`tickets_required`), así que no se puede saltar la compra.
+
 ## Riesgos aceptados y pendientes
 
 | Tema | Decisión |
@@ -83,4 +108,17 @@ Cada control indica dónde vive en el código y qué prueba lo verifica (`test/*
 | Bots desde muchas IPs en el formulario Únete | Recomendado antes de publicar: Cloudflare Turnstile en el formulario. |
 | Rotación del `JWT_SECRET` | Cambiarlo cierra todas las sesiones de acceso (se renuevan solas con la cookie). Hacerlo si se sospecha una filtración. |
 | Copias de seguridad de PostgreSQL | Configurarlas en el proveedor (diarias, con retención de 7 a 30 días) y probar una restauración. |
+| Validar entradas en la puerta | Pendiente (panel de administración): marcar `used` con un `UPDATE … WHERE status = 'valid'` atómico, para que un QR copiado no entre dos veces. |
+| Proveedor de pago real | Pendiente: adaptador + webhook con firma y verificación del monto; devoluciones de pagos tardíos (`order.payment_unmatched`). |
 | `docker-compose.yml` | No se pudo ejecutar en este equipo (Docker apagado): validar en el servidor. |
+
+## Tienda de ropa y accesorios
+
+Separada de la venta de entradas (`modules/store`, tablas `products`, `product_variants`, `store_orders`, `store_order_items`). Pruebas en `test/store.spec.ts`. Aplica las mismas garantías que las entradas:
+
+- Sin sobreventa: el stock de cada talla y color baja con un `UPDATE … WHERE stock >= n` y `CHECK (stock >= 0)`; vuelve si el pedido se cancela o vence (15 min).
+- Precios y envío los calcula el servidor; el cliente solo envía variantes y cantidades (DTO estricto). El total queda atado por `CHECK (total = subtotal + envío)`.
+- Con envío se exigen ciudad (de una lista cerrada) y dirección; con recojo no se guarda ninguna dirección.
+- Un pedido abierto por persona, `Idempotency-Key`, pago idempotente y condicionado a proveedor, referencia y monto; cada quien ve solo sus pedidos (404 para el resto).
+
+Pendiente: tarifas de envío y punto de recojo reales (hoy ficticios en `store.constants.ts`), fotos de los productos y el panel de administración (cargar productos y stock, marcar pedidos como listos o enviados).

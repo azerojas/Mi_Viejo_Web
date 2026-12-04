@@ -11,6 +11,16 @@
         ],
         "createdAt": "2026-12-03T20:33:32.304Z",
         "reason": "user requested: restore the original Historia timeline design, including its gradient ghost year"
+      },
+      {
+        "rule": "overused-font",
+        "value": "arial",
+        "createdAt": "2026-12-03T22:29:31.836Z"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "arial",
+        "createdAt": "2026-12-03T22:29:31.977Z"
       }
     ]
   }

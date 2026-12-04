@@ -33,7 +33,7 @@ export function createPool(env: Pick<Env, 'DATABASE_URL' | 'DB_POOL_MAX'>): Pool
 
 /**
  * Solo desarrollo: `DATABASE_URL=pglite://memoria` levanta un PostgreSQL en memoria (PGlite), aplica las migraciones,
- * carga el contenido del sitio y crea una cuenta de administrador y otra de miembro de demostración.
+ * carga el contenido del sitio y entradas ficticias, y crea cuentas de demostración (administrador, miembro y fraterno).
  * Se carga de forma diferida: PGlite no se incluye en producción (y la configuración lo prohíbe allí).
  */
 async function createMemoryDb(): Promise<{ db: Db; end: () => Promise<void> }> {
@@ -42,18 +42,20 @@ async function createMemoryDb(): Promise<{ db: Db; end: () => Promise<void> }> {
   const { drizzle: pglite } = require('drizzle-orm/pglite') as typeof import('drizzle-orm/pglite');
   const { migrate } = require('drizzle-orm/pglite/migrator') as typeof import('drizzle-orm/pglite/migrator');
   const { MIGRATIONS_DIR } = require('./paths') as typeof import('./paths');
-  const { seedContent, hashPassword } = require('./seed') as typeof import('./seed');
+  const { seedContent, seedDemoTickets, seedDemoProducts, hashPassword } = require('./seed') as typeof import('./seed');
   const client = new PGlite();
   await migrate(pglite(client), { migrationsFolder: MIGRATIONS_DIR });
   const db = pglite(client, { schema }) as unknown as Db;
   await seedContent(db);
+  await seedDemoTickets(db);
+  await seedDemoProducts(db);
   const demo = [
     { email: 'admin@miviejo.test', fullName: 'Administración (demo)', role: 'admin' as const },
-    { email: 'miembro@miviejo.test', fullName: 'Valeria Rojas (demo)', role: 'member' as const, branch: 'Cochabamba', row: 'Chinas' },
+    { email: 'fraterno@miviejo.test', fullName: 'Diego Flores (demo)', role: 'fraterno' as const },
   ];
   const passwordHash = await hashPassword('demo-mi-viejo-2026');
   for (const u of demo) await db.insert(schema.users).values({ ...u, passwordHash, status: 'active' }).onConflictDoNothing();
-  new Logger('Database').warn('BD EN MEMORIA (solo desarrollo): se borra al cerrar. Cuentas demo: admin@miviejo.test y miembro@miviejo.test, clave «demo-mi-viejo-2026».');
+  new Logger('Database').warn('BD EN MEMORIA (solo desarrollo): se borra al cerrar. Cuentas demo: admin@ y fraterno@miviejo.test, clave «demo-mi-viejo-2026».');
   return { db, end: () => client.close() };
 }
 

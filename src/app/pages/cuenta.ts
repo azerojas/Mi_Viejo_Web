@@ -1,11 +1,16 @@
-import { Component, OnInit, effect, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
-import { img } from '../core/config';
-import { eventDate } from '../core/dates';
-import { ApiError, MyEnrollment, SessionService } from '../core/session.service';
+import { ApiError, SessionService } from '../core/session.service';
 import { IconComponent } from '../shared/icon.component';
 
-/** Cuenta del miembro: sus datos, sus inscripciones (con opción de cancelar) y cerrar sesión. */
+type State = { status: 'idle' | 'busy' | 'ok' | 'error'; message: string };
+const idle: State = { status: 'idle', message: '' };
+const ROLE: Record<string, string> = { fraterno: 'Fraterno', admin: 'Administración', member: 'Miembro', guide: 'Guía de bloque' };
+
+/**
+ * Mi cuenta: solo los datos de la persona (nombre y celular), la contraseña y cerrar sesión.
+ * Las inscripciones, entradas y pedidos están en «Mis compras». El correo, la filial y la fila los cambia Mi Viejo.
+ */
 @Component({
   selector: 'app-cuenta',
   imports: [IconComponent, RouterLink],
@@ -20,48 +25,71 @@ import { IconComponent } from '../shared/icon.component';
             <h1>Hola, <em>{{ u.fullName.split(' ')[0] }}</em></h1>
             <ul class="account-facts">
               <li><app-icon name="mail" />{{ u.email }}</li>
+              <li><app-icon name="user" />{{ role() }}</li>
               @if (u.branch) { <li><app-icon name="pin" />{{ u.branch }}</li> }
               @if (u.row) { <li><app-icon name="user" />Fila {{ u.row }}</li> }
             </ul>
+            <a class="account-mine" routerLink="/mis-compras/">
+              <app-icon name="ticket" />
+              <span><strong>Mis compras</strong><small>Inscripciones, entradas con su QR y pedidos de la tienda</small></span>
+              <app-icon name="arrow-right" />
+            </a>
             <button class="button button-ghost" type="button" (click)="logout()">Cerrar sesión</button>
           </header>
 
-          <div class="login-card account-card">
-            <div class="login-card-head"><h2>Mis inscripciones</h2></div>
-            @if (error()) { <p class="login-notice is-error" role="alert">{{ error() }}</p> }
-            @if (loading()) {
-              <p class="account-empty">Cargando…</p>
-            } @else if (!items().length) {
-              <p class="account-empty">Todavía no te inscribiste en ningún evento.</p>
-              <a class="button button-primary login-submit" routerLink="/eventos/">Ver eventos <app-icon name="arrow-right" /></a>
-            } @else {
-              <ul class="account-list">
-                @for (it of items(); track it.id) {
-                  <li>
-                    @if (it.event.image) { <img [src]="img(it.event.image)" alt="" /> }
-                    <div>
-                      <a [routerLink]="'/eventos/' + it.event.slug + '/'"><strong>{{ it.event.title }}</strong></a>
-                      <small>{{ label(it.event.date) }} · {{ it.event.place }}</small>
-                    </div>
-                    <button type="button" class="account-cancel" (click)="cancel(it)" [disabled]="busy() === it.id">{{ busy() === it.id ? 'Cancelando…' : 'Cancelar' }}</button>
-                  </li>
-                }
-              </ul>
-            }
+          <div class="account-stack">
+            <form class="login-card account-card" (submit)="saveProfile($event)" aria-labelledby="pf-title">
+              <div class="login-card-head"><h2 id="pf-title">Mis datos</h2><p>Así te veremos en tus entradas, inscripciones y pedidos.</p></div>
+              <label class="field">
+                <span class="field-label">Nombre completo</span>
+                <span class="field-box"><app-icon name="user" /><input name="fullName" autocomplete="name" required minlength="3" maxlength="120" [value]="u.fullName" /></span>
+              </label>
+              <label class="field">
+                <span class="field-label">Celular <small class="field-hint">(opcional)</small></span>
+                <span class="field-box"><app-icon name="phone" /><input name="phone" type="tel" inputmode="tel" autocomplete="tel" minlength="6" maxlength="30" pattern="\\+?[0-9 \\(\\)\\-]+" placeholder="+591 7XXXXXXX" [value]="u.phone ?? ''" /></span>
+              </label>
+              <div class="field">
+                <span class="field-label">Correo electrónico</span>
+                <span class="field-box"><app-icon name="mail" /><input [value]="u.email" readonly aria-readonly="true" aria-describedby="mail-hint" /></span>
+                <small id="mail-hint" class="field-hint">Para cambiar tu correo, escríbenos por WhatsApp.</small>
+              </div>
+              @if (profile().status === 'ok' || profile().status === 'error') {
+                <p class="login-notice" [class.is-ok]="profile().status === 'ok'" [class.is-error]="profile().status === 'error'" [attr.role]="profile().status === 'error' ? 'alert' : 'status'">{{ profile().message }}</p>
+              }
+              <button class="button button-primary login-submit" type="submit" [disabled]="profile().status === 'busy'">{{ profile().status === 'busy' ? 'Guardando…' : 'Guardar cambios' }}</button>
+            </form>
+
+            <form class="login-card account-card" (submit)="savePassword($event)" aria-labelledby="pw-title">
+              <div class="login-card-head"><h2 id="pw-title">Contraseña</h2><p>Al cambiarla se cierran tus sesiones en otros dispositivos.</p></div>
+              <label class="field">
+                <span class="field-label">Contraseña actual</span>
+                <span class="field-box"><app-icon name="lock" /><input name="current" type="password" autocomplete="current-password" required maxlength="128" /></span>
+              </label>
+              <label class="field">
+                <span class="field-label">Nueva contraseña <small class="field-hint">(mínimo 10 caracteres)</small></span>
+                <span class="field-box"><app-icon name="lock" /><input name="next" type="password" autocomplete="new-password" required minlength="10" maxlength="128" /></span>
+              </label>
+              <label class="field">
+                <span class="field-label">Repite la nueva contraseña</span>
+                <span class="field-box"><app-icon name="lock" /><input name="confirm" type="password" autocomplete="new-password" required minlength="10" maxlength="128" /></span>
+              </label>
+              @if (pass().status === 'ok' || pass().status === 'error') {
+                <p class="login-notice" [class.is-ok]="pass().status === 'ok'" [class.is-error]="pass().status === 'error'" [attr.role]="pass().status === 'error' ? 'alert' : 'status'">{{ pass().message }}</p>
+              }
+              <button class="button button-ghost login-submit" type="submit" [disabled]="pass().status === 'busy'">{{ pass().status === 'busy' ? 'Cambiando…' : 'Cambiar contraseña' }}</button>
+            </form>
           </div>
         }
       </div>
     </section>
   `,
 })
-export class CuentaPage implements OnInit {
+export class CuentaPage {
   readonly session = inject(SessionService);
   private readonly router = inject(Router);
-  readonly img = img;
-  readonly items = signal<MyEnrollment[]>([]);
-  readonly loading = signal(true);
-  readonly busy = signal('');
-  readonly error = signal('');
+  readonly profile = signal<State>(idle);
+  readonly pass = signal<State>(idle);
+  readonly role = computed(() => ROLE[this.session.user()?.role ?? ''] ?? '');
 
   constructor() {
     // Sin sesión (o sin API) no hay cuenta que mostrar: a ingresar.
@@ -70,31 +98,38 @@ export class CuentaPage implements OnInit {
     });
   }
 
-  async ngOnInit(): Promise<void> {
-    if (!this.session.enabled) return;
+  async saveProfile(event: SubmitEvent): Promise<void> {
+    event.preventDefault();
+    const form = event.target as HTMLFormElement;
+    if (!form.reportValidity()) return;
+    const data = new FormData(form);
+    const phone = String(data.get('phone') ?? '').trim();
+    this.profile.set({ status: 'busy', message: '' });
     try {
-      this.items.set(await this.session.myEnrollments());
+      await this.session.updateProfile({ fullName: String(data.get('fullName')).trim(), phone: phone || null });
+      this.profile.set({ status: 'ok', message: 'Guardamos tus datos.' });
     } catch (err) {
-      if (!(err instanceof ApiError && err.status === 401)) this.error.set('No pudimos cargar tus inscripciones.');
-    } finally {
-      this.loading.set(false);
+      this.profile.set({ status: 'error', message: err instanceof ApiError ? err.message : 'No pudimos guardar. Inténtalo de nuevo.' });
     }
   }
 
-  label(date: string | null): string {
-    return eventDate({ date: date ?? '' }).label;
-  }
-
-  async cancel(it: MyEnrollment): Promise<void> {
-    if (!confirm(`¿Cancelar tu inscripción en «${it.event.title}»? Liberarás tu cupo.`)) return;
-    this.busy.set(it.id);
+  async savePassword(event: SubmitEvent): Promise<void> {
+    event.preventDefault();
+    const form = event.target as HTMLFormElement;
+    if (!form.reportValidity()) return;
+    const data = new FormData(form);
+    const next = String(data.get('next'));
+    if (next !== data.get('confirm')) {
+      this.pass.set({ status: 'error', message: 'Las contraseñas nuevas no coinciden.' });
+      return;
+    }
+    this.pass.set({ status: 'busy', message: '' });
     try {
-      await this.session.cancelEnrollment(it.event.slug);
-      this.items.update((list) => list.filter((x) => x.id !== it.id));
+      await this.session.changePassword(String(data.get('current')), next);
+      form.reset();
+      this.pass.set({ status: 'ok', message: 'Listo: tu contraseña cambió.' });
     } catch (err) {
-      this.error.set(err instanceof ApiError ? err.message : 'No pudimos cancelar. Inténtalo de nuevo.');
-    } finally {
-      this.busy.set('');
+      this.pass.set({ status: 'error', message: err instanceof ApiError ? err.message : 'No pudimos cambiar la contraseña. Inténtalo de nuevo.' });
     }
   }
 

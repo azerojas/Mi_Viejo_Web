@@ -1,8 +1,9 @@
-import { Component, computed, input } from '@angular/core';
+import { Component, computed, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { img } from '../../core/config';
 import { eventDate } from '../../core/dates';
 import { EventItem } from '../../core/models';
+import { TicketSalesService } from '../../core/ticket-sales.service';
 import { IconComponent } from '../../shared/icon.component';
 import { RevealDirective } from '../../shared/reveal.directive';
 import { PosterFitDirective } from '../../shared/poster-fit.directive';
@@ -28,9 +29,20 @@ import { PosterFitDirective } from '../../shared/poster-fit.directive';
           <li><app-icon name="calendar" />{{ d.label }}@if (e.time) { · {{ e.time }} }</li>
           <li><app-icon name="pin" />{{ e.place }}</li>
         </ul>
+        @let o = offer();
         <div class="evcard-foot">
-          <span class="evcard-status"><span class="status-dot" aria-hidden="true"></span>Inscripción abierta</span>
-          <a class="button button-primary evcard-cta" routerLink="/ingresar/" [queryParams]="{ evento: e.id }">Inscríbete</a>
+          @if (o.kind === 'tickets') {
+            @if (o.onSale) {
+              <span class="evcard-status"><span class="status-dot" aria-hidden="true"></span>{{ o.low ? 'Últimas ' + o.low : 'Desde ' + o.from }}</span>
+              <a class="button button-primary evcard-cta" [routerLink]="tickets()"><app-icon name="ticket" /> Comprar entrada</a>
+            } @else {
+              <span class="evcard-status is-out">Entradas agotadas</span>
+              <a class="button button-ghost evcard-cta" [routerLink]="link()">Ver evento</a>
+            }
+          } @else {
+            <span class="evcard-status"><span class="status-dot" aria-hidden="true"></span>{{ o.fee ? 'Inscripción ' + o.fee : 'Inscripción gratuita' }}</span>
+            <a class="button button-primary evcard-cta" routerLink="/ingresar/" [queryParams]="{ evento: e.id }">Inscríbete</a>
+          }
         </div>
       </div>
     </article>
@@ -41,4 +53,8 @@ export class EventCardComponent {
   readonly image = computed(() => { const name = this.event().image; return name ? img(name) : ''; });
   readonly date = computed(() => eventDate(this.event()));
   readonly link = computed(() => `/eventos/${this.event().id}/`);
+  readonly tickets = computed(() => `/eventos/${this.event().id}/entradas/`);
+  private readonly sales = inject(TicketSalesService);
+  /** Entradas a la venta (comprar) o inscripción gratuita. */
+  readonly offer = computed(() => this.sales.offer(this.event()));
 }

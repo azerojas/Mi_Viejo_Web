@@ -7,7 +7,8 @@
 
 /** `date` en formato AAAA-MM-DD (vacío = por confirmar). `time` opcional, p. ej. '09:00'. */
 /** `address`: dirección exacta para el mapa (si falta, se busca por `place`). */
-export interface EventItem { id: string; title: string; date: string; place: string; description: string; image?: string; category?: string; time?: string; address?: string }
+/** `price`: costo de la inscripción en unidades (30 = 30,00) y `currency` su moneda ('BOB' o 'USD'; si falta, 'BOB'). Sin `price`, es gratuita. */
+export interface EventItem { id: string; title: string; date: string; place: string; description: string; image?: string; category?: string; time?: string; address?: string; price?: number; currency?: 'BOB' | 'USD' }
 
 /** `body` admite varios párrafos separados por una línea en blanco. */
 export interface NewsItem { id: string; title: string; summary: string; date: string; body: string; category: string; image?: string; caption?: string }

@@ -17,3 +17,19 @@
 .account-cancel { min-height: 2.75rem; border: 1px solid #ffffff2e; border-radius: 999px; padding: .4rem .9rem; background: none; color: #ffffffcc; font: 650 .8rem var(--font-sans); cursor: pointer; transition: border-color .2s, color .2s; }
 .account-cancel:hover { border-color: #e5675b; color: #ffc9c2; }
 @media (max-width: 860px) { .account-layout { grid-template-columns: minmax(0, 32rem); justify-content: center; } }
+.account-stack { display: grid; gap: 1.25rem; }
+.account-tickets { grid-template-columns: minmax(0, 1fr); }
+.account-tickets .shop-ticket { grid-template-columns: 6.5rem minmax(0, 1fr); animation: none; }
+.account-tickets .is-used { opacity: .55; }
+.account-pay { min-height: 2.75rem; padding-inline: 1.1rem; }
+
+.account-mine { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: .9rem; width: 100%; max-width: 24rem; border: 1px solid #d9794366; border-radius: 1.1rem; padding: .9rem 1rem; background: radial-gradient(120% 140% at 0 0, #2c1d14f2, #1a120df2 60%); transition: border-color .2s, transform .3s var(--ease); }
+.account-mine:hover { border-color: var(--brand); transform: translateY(-2px); }
+.account-mine:focus-visible { outline: 2px solid var(--brand); outline-offset: 3px; }
+.account-mine .icon { width: 1.3rem; height: 1.3rem; color: var(--brand); }
+.account-mine span { display: grid; gap: .15rem; }
+.account-mine strong { font: 700 1.2rem/1 var(--font-heading); text-transform: uppercase; }
+.account-mine small { color: var(--text-soft); font-size: .8rem; line-height: 1.4; }
+.field-box input[readonly] { color: #ffffff99; cursor: default; }
+.field-box input[readonly]:hover { border-color: #ffffff21; }
+@media (prefers-reduced-motion: reduce) { .account-mine, .account-mine:hover { transition: none; transform: none; } }

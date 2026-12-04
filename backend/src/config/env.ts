@@ -23,6 +23,10 @@ const EnvSchema = z
     SMTP_USER: z.string().optional(),
     SMTP_PASS: z.string().optional(),
     MAIL_FROM: z.string().default('Caporales Mi Viejo <no-responder@miviejo.bo>'),
+    /** Proveedor de pago. Por ahora solo el simulado; el real se agrega como otro adaptador de PaymentProvider. */
+    PAYMENT_PROVIDER: z.enum(['simulated']).default('simulated'),
+    /** En producción el pago simulado regala entradas: solo se permite si se activa a propósito (demostraciones). */
+    ALLOW_SIMULATED_PAYMENTS: bool.default(false),
   })
   .superRefine((env, ctx) => {
     if (env.NODE_ENV !== 'production') return;
@@ -30,6 +34,7 @@ const EnvSchema = z
     if (!env.COOKIE_SECURE) ctx.addIssue({ code: 'custom', path: ['COOKIE_SECURE'], message: 'debe ser true en producción' });
     if (!env.REDIS_URL) ctx.addIssue({ code: 'custom', path: ['REDIS_URL'], message: 'es obligatorio en producción (límites y colas compartidos entre instancias)' });
     if (!env.SMTP_HOST) ctx.addIssue({ code: 'custom', path: ['SMTP_HOST'], message: 'es obligatorio en producción' });
+    if (env.PAYMENT_PROVIDER === 'simulated' && !env.ALLOW_SIMULATED_PAYMENTS) ctx.addIssue({ code: 'custom', path: ['PAYMENT_PROVIDER'], message: 'el pago simulado entrega entradas sin cobrar: configura un proveedor real o ALLOW_SIMULATED_PAYMENTS=true solo para una demostración' });
     if (env.CORS_ORIGINS.some((o) => o === '*')) ctx.addIssue({ code: 'custom', path: ['CORS_ORIGINS'], message: 'no admite *' });
   })
   .refine((env) => env.COOKIE_SAMESITE !== 'none' || env.COOKIE_SECURE, { path: ['COOKIE_SAMESITE'], message: 'none exige COOKIE_SECURE=true' });
@@ -45,4 +50,12 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): Env {
     throw new Error(`Configuración inválida:\n${lines}`);
   }
   return Object.freeze(parsed.data);
+}
+
+/**
+ * ¿Puede este origen usar la API desde el navegador? En producción, solo la lista CORS_ORIGINS; en desarrollo, además
+ * cualquier puerto de este equipo (ng serve, vistas previas del editor). Lo usan CORS y la defensa CSRF por igual.
+ */
+export function allowedOrigin(env: Pick<Env, 'CORS_ORIGINS' | 'NODE_ENV'>, origin: string): boolean {
+  return env.CORS_ORIGINS.includes(origin) || (env.NODE_ENV === 'development' && /^http:\/\/(localhost|127\.0\.0\.1):\d{2,5}$/.test(origin));
 }

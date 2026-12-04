@@ -1,6 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
-import { WEB3FORMS_KEY, whatsappLink } from '../core/config';
+import { WEB3FORMS_KEY } from '../core/config';
 import { ContentService } from '../core/content.service';
 import { ApiError, SessionService } from '../core/session.service';
 import { IconComponent } from '../shared/icon.component';
@@ -15,7 +15,6 @@ const COPY = {
   text: 'Completa el formulario para unirte a Caporales Mi Viejo. No necesitas experiencia previa: te contactaremos para contarte cómo empezar.',
   subject: 'Solicitud para unirse a Caporales Mi Viejo',
   submit: 'Enviar solicitud',
-  whatsapp: 'Hola, Mi Viejo. Quiero unirme a la agrupación y tengo una consulta:',
 } as const;
 
 /** Pasos del proceso que se muestran junto al formulario. */
@@ -48,14 +47,6 @@ const MESSAGE_MAX = 1500;
             }
           </ol>
 
-          <div class="join-wa">
-            <span class="join-wa-icon" aria-hidden="true"><app-icon name="whatsapp" /></span>
-            <div>
-              <strong>¿Tienes dudas antes de inscribirte?</strong>
-              <p>Pregúntanos lo que quieras por WhatsApp.</p>
-            </div>
-            <a class="button button-wa" [href]="wa" target="_blank" rel="noopener"><app-icon name="whatsapp" /> Escríbenos</a>
-          </div>
         </aside>
 
         <form class="join-form" (submit)="send($event)" (input)="track($event)" (change)="track($event)">
@@ -130,7 +121,6 @@ const MESSAGE_MAX = 1500;
             <button class="button button-primary" type="submit" [disabled]="status() === 'sending'">
               {{ status() === 'sending' ? 'Enviando…' : c.submit }} <app-icon name="arrow-right" />
             </button>
-            <a class="join-submit-wa" [href]="wa" target="_blank" rel="noopener"><app-icon name="whatsapp" /> o pregúntanos por WhatsApp</a>
           </div>
         </form>
       </div>
@@ -147,7 +137,6 @@ export class FormularioPage {
   readonly messageMax = MESSAGE_MAX;
   readonly branches = this.content.filiales;
   readonly rows = this.content.filas;
-  readonly wa = whatsappLink(COPY.whatsapp);
   /** Campos obligatorios: nombre, correo, teléfono, filial, experiencia y consentimiento. */
   readonly total = 6;
   readonly done = signal(0);
@@ -172,7 +161,7 @@ export class FormularioPage {
     if (!form.reportValidity()) return;
     if (this.session.enabled) return this.sendToApi(form);
     if (!WEB3FORMS_KEY) {
-      this.fail('El formulario todavía no está habilitado. Mientras tanto, escríbenos por WhatsApp o por nuestras redes sociales.');
+      this.fail('El formulario todavía no está habilitado. Mientras tanto, escríbenos con el botón de WhatsApp de la esquina o por nuestras redes sociales.');
       return;
     }
     const data = new FormData(form);

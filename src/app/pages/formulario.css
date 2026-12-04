@@ -1,4 +1,4 @@
-/* Únete: proceso y WhatsApp a la izquierda, formulario por bloques a la derecha */
+/* Únete: proceso a la izquierda, formulario por bloques a la derecha */
 .join::before { position: absolute; z-index: 0; inset: -10rem -20% auto auto; width: 60rem; height: 40rem; background: radial-gradient(closest-side, #d979431f, transparent); pointer-events: none; content: ''; }
 .join-layout { position: relative; display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); align-items: start; gap: clamp(2rem, 5vw, 4.5rem); }
 
@@ -11,12 +11,6 @@
 .join-steps strong { display: block; padding-top: .45rem; font: 700 1.15rem/1.1 var(--font-heading); letter-spacing: .02em; text-transform: uppercase; }
 .join-steps p { margin-top: .3rem; color: var(--text-soft); font: 400 1.05rem/1.45 var(--font-serif); }
 
-.join-wa { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: .4rem 1rem; padding: 1.25rem; border: 1px solid #25d36633; border-radius: var(--radius); background: linear-gradient(135deg, #25d3661a, #25d36605 60%), #110f0d; }
-.join-wa-icon { display: grid; grid-row: span 2; width: 3rem; height: 3rem; place-items: center; border-radius: 50%; background: #25d366; color: #062b14; }
-.join-wa-icon .icon { width: 1.5rem; height: 1.5rem; }
-.join-wa strong { font-size: .95rem; }
-.join-wa p { color: var(--text-soft); font-size: .88rem; }
-.join-wa .button { grid-column: 1 / -1; margin-top: .6rem; }
 
 /* Formulario */
 .join-form { position: relative; display: grid; gap: 1.75rem; padding: clamp(1.5rem, 3.5vw, 2.5rem); border: 1px solid #d9794340; border-radius: calc(var(--radius) + .25rem); background: radial-gradient(120% 90% at 0 0, #2c1d14, #15100c 55%); box-shadow: 0 2.5rem 4rem -2rem #000, 0 1rem 3rem -1.5rem #d9794326; }
@@ -63,9 +57,6 @@ input:user-invalid, select:user-invalid, textarea:user-invalid { border-color: #
 
 .join-submit { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.5rem; padding-top: .5rem; }
 .join-submit .button { min-width: 15rem; }
-.join-submit-wa { display: inline-flex; min-height: 2.75rem; align-items: center; gap: .5rem; color: #ffffffb3; font-size: .88rem; font-weight: 650; transition: color .2s; }
-.join-submit-wa .icon { color: #25d366; }
-.join-submit-wa:hover { color: #fff; }
 .form-error { border: 1px solid #e5675b66; border-radius: 1rem; padding: .85rem 1rem; background: #e5675b1a; color: #ffc9c2; font-size: .9rem; }
 
 @media (max-width: 960px) {
@@ -75,7 +66,6 @@ input:user-invalid, select:user-invalid, textarea:user-invalid { border-color: #
 @media (max-width: 600px) {
   .field-row { grid-template-columns: 1fr; }
   .join-submit .button { flex: 1 1 100%; min-width: 0; }
-  .join-submit-wa { justify-content: center; width: 100%; }
 }
 
 /* Campo trampa fuera de la vista (no display:none: algunos bots lo detectan) */

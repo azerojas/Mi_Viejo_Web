@@ -1,7 +1,7 @@
 import { ExecutionContext, SetMetadata, createParamDecorator } from '@nestjs/common';
 import type { Request } from 'express';
 
-export type Role = 'member' | 'guide' | 'admin';
+export type Role = 'member' | 'guide' | 'admin' | 'fraterno';
 export interface AuthUser { id: string; role: Role }
 export type AuthedRequest = Request & { user?: AuthUser; id?: string };
 

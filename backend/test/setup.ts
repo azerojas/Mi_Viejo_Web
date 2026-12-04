@@ -43,7 +43,7 @@ export async function createTestApp(): Promise<TestApp> {
 }
 
 const HASH = { type: argon2.argon2id, memoryCost: 19_456, timeCost: 2, parallelism: 1 } as const;
-export async function createUser(db: Db, data: { email: string; password?: string; role?: 'member' | 'guide' | 'admin'; status?: 'invited' | 'active' | 'disabled'; fullName?: string }) {
+export async function createUser(db: Db, data: { email: string; password?: string; role?: 'member' | 'guide' | 'admin' | 'fraterno'; status?: 'invited' | 'active' | 'disabled' | 'unverified'; fullName?: string }) {
   const [u] = await db.insert(schema.users).values({
     email: data.email, fullName: data.fullName ?? 'Persona de Prueba', role: data.role ?? 'member', status: data.status ?? 'active',
     passwordHash: data.password ? await argon2.hash(data.password, HASH) : null,

@@ -2,6 +2,7 @@ import { Component, ElementRef, inject, signal, viewChild } from '@angular/core'
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { filter } from 'rxjs';
 import { whatsappLink } from './core/config';
+import { BagService } from './core/bag.service';
 import { SessionService } from './core/session.service';
 import { IconComponent } from './shared/icon.component';
 
@@ -20,6 +21,7 @@ type NavItem = { label: string; href: string };
 })
 export class AppComponent {
   readonly session = inject(SessionService);
+  readonly bag = inject(BagService);
   readonly menuOpen = signal(false);
   readonly scrolled = signal(false);
   readonly currentYear = new Date().getFullYear();
@@ -31,10 +33,11 @@ export class AppComponent {
     { label: 'Nosotros', href: '/nosotros/' },
     { label: 'Galería', href: '/galeria/' },
     { label: 'Eventos', href: '/eventos/' },
-    { label: 'Noticias', href: '/noticias/' },
-    { label: 'Indumentaria', href: '/indumentaria/' },
+    { label: 'Tienda', href: '/tienda/' },
   ];
   readonly moreNavigation: NavItem[] = [
+    { label: 'Noticias', href: '/noticias/' },
+    { label: 'Indumentaria', href: '/indumentaria/' },
     { label: 'Historia', href: '/historia/' },
     { label: 'Multimedia', href: '/multimedia/' },
     { label: 'Filiales', href: '/filiales/' },

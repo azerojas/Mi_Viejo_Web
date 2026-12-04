@@ -1,4 +1,4 @@
-import { Body, Controller, Get, HttpCode, Inject, Post, Req, Res, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, Inject, Patch, Post, Req, Res, UseGuards } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
 import type { CookieOptions, Response } from 'express';
 import { AuthedRequest, AuthUser, CurrentUser, Public } from '../../common/auth.decorators';
@@ -6,7 +6,7 @@ import { clientIp, userAgent } from '../../common/client';
 import { Unauthorized } from '../../common/errors';
 import { ZodPipe } from '../../common/zod.pipe';
 import { ENV, Env } from '../../config/env';
-import { ChangePasswordDto, ForgotDto, LoginDto, TokenPasswordDto } from './auth.schemas';
+import { ChangePasswordDto, ForgotDto, LoginDto, RegisterDto, TokenPasswordDto, UpdateProfileDto } from './auth.schemas';
 import { AuthService, Session } from './auth.service';
 import { CsrfGuard } from './guards';
 import { REFRESH_TTL_MS } from './token.service';
@@ -72,12 +72,35 @@ export class AuthController {
     return this.auth.me(user.id);
   }
 
+  @Throttle({ default: { limit: 20, ttl: 15 * MINUTE } })
+  @Patch('me')
+  updateMe(@Body(new ZodPipe(UpdateProfileDto)) dto: UpdateProfileDto, @CurrentUser() user: AuthUser, @Req() req: AuthedRequest) {
+    return this.auth.updateProfile(user.id, dto, clientIp(req));
+  }
+
   @Public()
   @Throttle({ default: { limit: 10, ttl: 15 * MINUTE } })
   @Post('accept-invite')
   @HttpCode(200)
   async acceptInvite(@Body(new ZodPipe(TokenPasswordDto)) dto: TokenPasswordDto, @Req() req: AuthedRequest, @Res({ passthrough: true }) res: Response) {
     return this.respond(res, await this.auth.acceptInvite(dto.token, dto.password, this.ctx(req)));
+  }
+
+  @Public()
+  @Throttle({ default: { limit: 5, ttl: 15 * MINUTE } })
+  @Post('register')
+  @HttpCode(202)
+  async register(@Body(new ZodPipe(RegisterDto)) dto: RegisterDto, @Req() req: AuthedRequest) {
+    await this.auth.register(dto, this.ctx(req));
+    return { message: 'Te enviamos un correo para confirmar tu cuenta y crear tu contraseña.' };
+  }
+
+  @Public()
+  @Throttle({ default: { limit: 10, ttl: 15 * MINUTE } })
+  @Post('verify-email')
+  @HttpCode(200)
+  async verifyEmail(@Body(new ZodPipe(TokenPasswordDto)) dto: TokenPasswordDto, @Req() req: AuthedRequest, @Res({ passthrough: true }) res: Response) {
+    return this.respond(res, await this.auth.verifyEmail(dto.token, dto.password, this.ctx(req)));
   }
 
   @Public()

@@ -13,6 +13,7 @@ export const REFRESH_TTL_MS = 30 * 24 * 60 * 60 * 1000;
 const ISSUER = 'mi-viejo-api';
 const AUDIENCE = 'mi-viejo-web';
 
+export type OneTimeType = 'invite' | 'reset' | 'verify';
 export type RotateResult = { ok: true; userId: string; token: string } | { ok: false; reason: 'unknown' | 'expired' | 'reused' };
 
 /** Emisión y verificación de tokens: acceso (JWT corto), renovación (opaco, rotado) y de un solo uso (invitación/recuperación). */
@@ -29,7 +30,7 @@ export class TokenService {
     try {
       const p = jwt.verify(token, this.env.JWT_SECRET, { algorithms: ['HS256'], issuer: ISSUER, audience: AUDIENCE }) as jwt.JwtPayload;
       const role = p['role'] as Role;
-      if (typeof p.sub !== 'string' || !['member', 'guide', 'admin'].includes(role)) return null;
+      if (typeof p.sub !== 'string' || !['member', 'guide', 'admin', 'fraterno'].includes(role)) return null;
       return { id: p.sub, role };
     } catch {
       return null;
@@ -78,7 +79,7 @@ export class TokenService {
   }
 
   /** Crea un token de un solo uso e invalida los anteriores del mismo tipo para ese usuario. */
-  async issueOneTime(userId: string, type: 'invite' | 'reset', ttlMs: number, tx: DbOrTx = this.db): Promise<string> {
+  async issueOneTime(userId: string, type: OneTimeType, ttlMs: number, tx: DbOrTx = this.db): Promise<string> {
     await tx.update(authTokens).set({ usedAt: new Date() }).where(and(eq(authTokens.userId, userId), eq(authTokens.type, type), isNull(authTokens.usedAt)));
     const token = randomToken();
     await tx.insert(authTokens).values({ userId, type, tokenHash: sha256(token), expiresAt: new Date(Date.now() + ttlMs) });
@@ -86,7 +87,7 @@ export class TokenService {
   }
 
   /** Consume un token de un solo uso de forma atómica: solo una petición puede usarlo. */
-  async consumeOneTime(token: string, type: 'invite' | 'reset', tx: DbOrTx): Promise<string | null> {
+  async consumeOneTime(token: string, type: OneTimeType, tx: DbOrTx): Promise<string | null> {
     const [row] = await tx
       .update(authTokens)
       .set({ usedAt: new Date() })

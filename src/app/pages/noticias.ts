@@ -100,7 +100,6 @@ export class NoticiasPage {
                 <span><time [attr.datetime]="n.date">{{ dateLabel(n.date) }}</time> · {{ minutes(n) }} min de lectura</span>
               </div>
               <div class="paper-share" aria-label="Compartir">
-                <a [href]="whatsapp()" target="_blank" rel="noopener" aria-label="Compartir en WhatsApp"><app-icon name="whatsapp" /></a>
                 <a [href]="facebook()" target="_blank" rel="noopener" aria-label="Compartir en Facebook"><app-icon name="facebook" /></a>
                 <button type="button" (click)="copy()" [attr.aria-label]="copied() ? 'Enlace copiado' : 'Copiar enlace'"><app-icon [name]="copied() ? 'check' : 'link'" /></button>
               </div>
@@ -144,7 +143,6 @@ export class NoticiaPage {
   readonly paragraphs = computed(() => paragraphs(this.item()?.body ?? ''));
   readonly others = computed(() => this.site.newsByDate().filter((n) => n.id !== this.id()).slice(0, 4));
   readonly url = computed(() => `${this.doc.location.origin}/noticias/${this.id()}/`);
-  readonly whatsapp = computed(() => `https://wa.me/?text=${encodeURIComponent(`${this.item()?.title ?? ''} ${this.url()}`)}`);
   readonly facebook = computed(() => `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(this.url())}`);
 
   copy(): void {

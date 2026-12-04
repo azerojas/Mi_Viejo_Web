@@ -24,6 +24,8 @@
       "place": "Cochabamba, Bolivia",
       "category": "Navidad",
       "image": "recorrido-navideno.jpg",
+      "price": 30,
+      "currency": "BOB",
       "description": "La Navidad se siente y se goza en la Llajta. En diciembre suenan los cascabeles: vive con nosotros el recorrido navideño de Mi Viejo."
     },
     {

@@ -1,6 +1,5 @@
 import { Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { whatsappLink } from '../core/config';
 import { IconComponent } from './icon.component';
 import { RevealDirective } from './reveal.directive';
 
@@ -18,12 +17,9 @@ import { RevealDirective } from './reveal.directive';
         </div>
         <div class="actions">
           <a class="button button-primary" routerLink="/unete/">Quiero unirme <app-icon name="arrow-right" /></a>
-          <a class="button button-wa" [href]="whatsapp" target="_blank" rel="noopener"><app-icon name="whatsapp" /> Pregúntanos</a>
         </div>
       </div>
     </section>
   `,
 })
-export class JoinCtaComponent {
-  readonly whatsapp = whatsappLink('Hola, Mi Viejo. Quiero bailar con ustedes y tengo una consulta:');
-}
+export class JoinCtaComponent {}

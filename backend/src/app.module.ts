@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
 import { APP_FILTER, APP_GUARD } from '@nestjs/core';
-import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
+import { ThrottlerModule } from '@nestjs/throttler';
 import type Redis from 'ioredis';
 import { LoggerModule } from 'nestjs-pino';
 import { randomUUID } from 'node:crypto';
@@ -13,11 +13,13 @@ import { REDIS } from './infra/redis';
 import { RedisThrottlerStorage } from './infra/throttler-storage';
 import { AuditModule } from './modules/audit/audit.module';
 import { AuthModule } from './modules/auth/auth.module';
-import { JwtGuard, RolesGuard } from './modules/auth/guards';
+import { AppThrottlerGuard, JwtGuard, RolesGuard } from './modules/auth/guards';
 import { EventsModule } from './modules/events/events.module';
 import { HealthModule } from './modules/health/health.module';
 import { JoinRequestsModule } from './modules/join-requests/join-requests.module';
 import { NewsModule } from './modules/news/news.module';
+import { ShopModule } from './modules/shop/shop.module';
+import { StoreModule } from './modules/store/store.module';
 import { UsersModule } from './modules/users/users.module';
 
 @Module({
@@ -56,12 +58,14 @@ import { UsersModule } from './modules/users/users.module';
     JoinRequestsModule,
     UsersModule,
     NewsModule,
+    ShopModule,
+    StoreModule,
     HealthModule,
   ],
   providers: [
     { provide: APP_FILTER, useClass: HttpExceptionFilter },
-    // Orden: límite de peticiones → sesión → rol.
-    { provide: APP_GUARD, useClass: ThrottlerGuard },
+    // Orden: límite de peticiones (por persona o IP) → sesión → rol.
+    { provide: APP_GUARD, useClass: AppThrottlerGuard },
     { provide: APP_GUARD, useClass: JwtGuard },
     { provide: APP_GUARD, useClass: RolesGuard },
   ],

@@ -5,7 +5,7 @@ import { AuthedRequest, AuthUser, CurrentUser, Public, Roles } from '../../commo
 import { clientIp } from '../../common/client';
 import { page, slug, uuid, type Page } from '../../common/schemas';
 import { ZodPipe } from '../../common/zod.pipe';
-import { CreateEventDto, EventQuery, UpdateEventDto } from './events.schemas';
+import { CreateEventDto, EventQuery, SimulatedOutcome, UpdateEventDto } from './events.schemas';
 import { EventsService } from './events.service';
 
 @Controller()
@@ -32,7 +32,11 @@ export class EventsController {
   async enroll(@Param('slug', new ZodPipe(slug)) s: string, @CurrentUser() user: AuthUser, @Res({ passthrough: true }) res: Response) {
     const r = await this.events.enroll(s, user.id);
     res.status(r.created ? 201 : 200);
-    return { id: r.enrollment.id, status: r.enrollment.status, created: r.created, event: r.event };
+    const e = r.enrollment;
+    return {
+      id: e.id, status: e.status, code: e.status === 'confirmed' ? e.code : null, created: r.created, event: r.event,
+      amountCents: e.amountCents, currency: e.currency, expiresAt: e.status === 'pending' ? e.expiresAt : null,
+    };
   }
 
   @Delete('events/:slug/enrollments/me')
@@ -44,6 +48,27 @@ export class EventsController {
   @Get('me/enrollments')
   mine(@CurrentUser() user: AuthUser) {
     return this.events.myEnrollments(user.id);
+  }
+
+  @Get('me/enrollments/:id')
+  one(@Param('id', new ZodPipe(uuid)) id: string, @CurrentUser() user: AuthUser) {
+    return this.events.enrollmentFor(user.id, id);
+  }
+
+  /** Inscripción con costo: abre el pago con el proveedor configurado. */
+  @Throttle({ default: { limit: 20, ttl: 60_000 } })
+  @Post('me/enrollments/:id/pay')
+  @HttpCode(200)
+  pay(@Param('id', new ZodPipe(uuid)) id: string, @CurrentUser() user: AuthUser) {
+    return this.events.startPayment(user.id, id);
+  }
+
+  /** Pasarela de prueba. Con un proveedor real responde 404 y la confirmación llega por su webhook firmado. */
+  @Throttle({ default: { limit: 20, ttl: 60_000 } })
+  @Post('me/enrollments/:id/simulated-confirm')
+  @HttpCode(200)
+  simulated(@Param('id', new ZodPipe(uuid)) id: string, @Body(new ZodPipe(SimulatedOutcome)) dto: SimulatedOutcome, @CurrentUser() user: AuthUser) {
+    return this.events.simulatedConfirm(user.id, id, dto.outcome);
   }
 }
 

@@ -12,9 +12,9 @@ import { AuditService } from '../audit/audit.service';
 import { toPublicUser } from '../auth/auth.service';
 import { TokenService } from '../auth/token.service';
 
-const UserQuery = page.extend({ q: line(1, 80).optional(), role: z.enum(['member', 'guide', 'admin']).optional(), status: z.enum(['invited', 'active', 'disabled']).optional() });
+const UserQuery = page.extend({ q: line(1, 80).optional(), role: z.enum(['member', 'guide', 'admin', 'fraterno']).optional(), status: z.enum(['invited', 'active', 'disabled', 'unverified']).optional() });
 type UserQuery = z.infer<typeof UserQuery>;
-const UpdateUserDto = z.strictObject({ role: z.enum(['member', 'guide', 'admin']).optional(), status: z.enum(['active', 'disabled']).optional(), branch: line(2, 60).nullable().optional(), row: line(2, 40).nullable().optional() })
+const UpdateUserDto = z.strictObject({ role: z.enum(['member', 'guide', 'admin', 'fraterno']).optional(), status: z.enum(['active', 'disabled']).optional(), branch: line(2, 60).nullable().optional(), row: line(2, 40).nullable().optional() })
   .refine((v) => Object.keys(v).length > 0, 'Envía al menos un campo.');
 type UpdateUserDto = z.infer<typeof UpdateUserDto>;
 

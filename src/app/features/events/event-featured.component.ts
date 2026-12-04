@@ -3,6 +3,7 @@ import { Router } from '@angular/router';
 import { img } from '../../core/config';
 import { eventDate } from '../../core/dates';
 import { EventItem } from '../../core/models';
+import { TicketSalesService } from '../../core/ticket-sales.service';
 import { IconComponent } from '../../shared/icon.component';
 import { PosterFitDirective } from '../../shared/poster-fit.directive';
 import { RevealDirective } from '../../shared/reveal.directive';
@@ -27,9 +28,15 @@ const TEAR_MS = 1150;
           <a class="evhero-poster" [href]="link()" (click)="enter($event, link())" tabindex="-1" aria-hidden="true"><img [src]="src" alt="" posterFit /></a>
         }
         <div class="evhero-info">
+          @let o = offer();
           <div class="evhero-chips">
             @if (e.category) { <span class="chip">{{ e.category }}</span> }
-            <span class="chip chip-live"><span class="status-dot" aria-hidden="true"></span>Inscripción abierta</span>
+            @if (o.kind === 'tickets') {
+              @if (o.onSale) { <span class="chip chip-live"><span class="status-dot" aria-hidden="true"></span>Entradas a la venta · desde {{ o.from }}</span> }
+              @else { <span class="chip">Entradas agotadas</span> }
+            } @else {
+              <span class="chip chip-live"><span class="status-dot" aria-hidden="true"></span>Inscripción abierta · {{ o.fee || 'gratuita' }}</span>
+            }
           </div>
           <h3><a [href]="link()" (click)="enter($event, link())">{{ e.title }}</a></h3>
           <p class="evhero-desc">{{ e.description }}</p>
@@ -38,7 +45,11 @@ const TEAR_MS = 1150;
             <li><app-icon name="pin" />{{ e.place }}</li>
           </ul>
           <div class="actions">
-            <a class="button button-primary" [href]="enroll()" (click)="enter($event, enroll())"><app-icon name="ticket" /> Inscríbete ahora</a>
+            @if (o.kind === 'tickets') {
+              @if (o.onSale) { <a class="button button-primary" [href]="tickets()" (click)="enter($event, tickets())"><app-icon name="ticket" /> Comprar entrada</a> }
+            } @else {
+              <a class="button button-primary" [href]="enroll()" (click)="enter($event, enroll())"><app-icon name="ticket" /> Inscríbete ahora</a>
+            }
             <a class="button button-ghost" [href]="link()" (click)="enter($event, link())">Ver detalles</a>
           </div>
         </div>
@@ -63,6 +74,10 @@ export class EventFeaturedComponent {
   readonly link = computed(() => `/eventos/${this.event().id}/`);
   /** Inscribirse a un evento pide ingresar con la cuenta de miembro. */
   readonly enroll = computed(() => `/ingresar/?evento=${encodeURIComponent(this.event().id)}`);
+  readonly tickets = computed(() => `/eventos/${this.event().id}/entradas/`);
+  /** Entradas a la venta (comprar) o inscripción gratuita. */
+  readonly offer = computed(() => this.sales.offer(this.event()));
+  private readonly sales = inject(TicketSalesService);
   readonly torn = signal(false);
   private timer?: ReturnType<typeof setTimeout>;
 
